@@ -1,6 +1,6 @@
 # Revisão 6 · Luz
 
-A base é jogo-revisado, preservada com as versões anteriores. Mantivemos Three.js, WebGL 2, o apartamento de 12 × 9 m e o pé-direito de 2,8 m. Hall e cabine estendem a planta a leste. As decisões sobre a câmera e a saída exclusiva com E prevalecem sobre o texto antigo do briefing.
+O histórico das edições publicadas está no Git. Mantivemos Three.js, WebGL 2, o apartamento de 12 × 9 m e o pé-direito de 2,8 m. Hall e cabine estendem a planta a leste. As decisões sobre a câmera e a saída exclusiva com E prevalecem sobre o texto antigo do briefing.
 
 ## Verificações no Chrome em modo headless
 

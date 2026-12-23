@@ -1,4 +1,4 @@
-# Apartamento 18 · Luz
+# Apartamento 18
 
 Silver Feather Studios | Exploração em primeira pessoa para PC
 
@@ -39,3 +39,7 @@ node teste-revisao.cjs
 | three.js | Three.js r188 sob licença MIT, preservada em THREE-LICENSE.txt |
 
 As mãos usam [First Person hands rigged, de David Fischer, CC BY](CREDITOS.md). A pose adaptada está em maos.js. Os demais modelos, materiais, ilustrações e sons são produzidos em código. O pacote já contém o renderizador. vendor.cjs documenta a preparação opcional da biblioteca no workspace original. O build normal não usa esse script. Consulte REVISAO.md para ver os testes e limites.
+
+## Modelos
+
+Os 55 arquivos GLB ficam em ../assets/modelos. O jogo já inclui a pose das mãos. Os utilitários opcionais preparar.mjs e exportar.cjs rodam a partir de jogo no workspace original com a biblioteca SilverAsset e o FBX em ../assets/maos/fps-hands.fbx. Não são necessários para jogar nem para reconstruir o HTML.

@@ -12,11 +12,6 @@ async function run(){
  const send=(method,params={})=>new Promise(r=>{pending[++id]=r;ws.send(JSON.stringify({method,params,id}))})
  async function js(expression){let r=await send('Runtime.evaluate',{expression,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
  await send('Runtime.enable');await send('Page.enable')
- if(fs.existsSync('../forja/projeto/play.html')){
- await send('Page.navigate',{url:require('url').pathToFileURL(path.resolve('../forja/projeto/play.html')).href})
- await sleep(1100)
- console.log('Forja',await js("document.title+' / '+document.querySelector('#world').width"))
- }
  await send('Page.navigate',{url:require('url').pathToFileURL(path.resolve('../Apartamento 18.html')).href})
  await sleep(3200)
  console.log(await js('[items.length,renderer.info.render.calls,renderer.info.render.triangles]'))
