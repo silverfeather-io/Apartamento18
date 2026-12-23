@@ -5,7 +5,7 @@ renderer.shadowMap.enabled=true
 renderer.shadowMap.autoUpdate=false
 renderer.shadowMap.needsUpdate=true
 world.background=new T.Color(0xbadaeb)
-world.fog=new T.FogExp2(0xd7e6e7,.011)
+world.fog=new T.FogExp2(0xf6e2c9,.008)
 let seed=18
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 const oak=0xd4a272,wal=0x965739,iv=0xfff1d8,sage=0x72978a,dark=0x253438,red=0xd76745,gold=0xeab052,blue=0x457482,metal=0x879b9c,white=0xfffafa
@@ -51,12 +51,12 @@ function print(w,h,draw){
  return new T.MeshStandardMaterial({map})
 }
 function panel(x,y,z,w,h,c){return mesh(shapes.panel??=new T.PlaneGeometry(),c,x,y,z,w,h,1)}
-const sun=new T.DirectionalLight(0xffebc6,2.05)
+const sun=new T.DirectionalLight(0xffeccb,1.87)
 sun.position.set(1,8,-8);sun.target.position.set(6,0,5);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:.1,far:33})
 sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.009;sun.shadow.bias=-.00015
-world.add(sun,sun.target,new T.HemisphereLight(0xfff9ed,0xffe2cc,1.76))
-const fill=new T.DirectionalLight(0xe2f6ff,.62);fill.position.set(5,3,6);world.add(fill)
+world.add(sun,sun.target,new T.HemisphereLight(0xfffaf1,0xffe5d2,1.83))
+const fill=new T.DirectionalLight(0xdaeeff,.72);fill.position.set(5,3,6);world.add(fill)
 const wood=print(1536,1152,g=>{
  for(let j=0;j<48;j++)for(let i=-1;i<8;i++){
  let x=192*i+j%3*64,y=j*24
@@ -75,7 +75,7 @@ tile(9,2,6,4);tile(10.5,7.1,3,3.8)
 function wall(x,z,w,d,c=0xf1e6cf){
  block(x,z,w,d);b(x,1.4,z,w,2.8,d,c);b(x,.06,z,w+.03,.12,d+.03,iv)
 }
-wall(0,4.5,.12,9);wall(12,4.5,.12,9);wall(6,9,12,.12,sage)
+wall(0,4.5,.12,9);wall(12,2.025,.12,4.05);wall(12,7.075,.12,3.85);b(12,2.48,4.6,.12,.64,1.1,iv);wall(6,9,12,.12,0x537e71)
 function divide(start,end,axis,gaps,vertical=false){
  let at=start
  function segment(l,r,y,h,c){let mid=(l+r)/2,len=r-l,args=vertical?[axis,mid,.12,len]:[mid,axis,len,.12]
@@ -103,11 +103,4 @@ for(let s of [-1,1])for(let i=0;i<11;i++)cy(3+s*(2.08+i*.052),1.4,.18+Math.sin(i
 rod([.1,2.73,.2],[5.9,2.73,.2],.024,wal)
 casts=false;parent=city
 b(0,-56,-70,340,.2,180,0x899f94)
-for(let row=0;row<7;row++)for(let i=-9;i<=9;i++){
- let x=i*15+rand()*7,z=-18-row*19-rand()*5,y=row===0?-6-rand()*20:rand()*35-18,w=7+rand()*6,h=56+y,c=[0xb67759,0xadc5cd,0xe1c6aa,0x84959d,0xd9ab85][Math.floor(rand()*5)]
- b(x,y-h/2,z,w,h,10,c);b(x,y,z,w+.4,.45,10.4,iv);b(x+1,y+1,z,4,2,4,metal)
- for(let k=1;k<h/3;k++)b(x,y-k*3,z,w+.03,1.55,10.05,k%4?0x546f81:0x758e99)
- for(let j=0;j<=5;j++)b(x-w/2+w*j/5,y-h/2,z+.1,.44,h,10.12,c)
-}
-for(let i=0;i<22;i++)ball(rand()*220-110,9+rand()*20,-95,25+rand()*30,2+rand()*4,12,white)
 parent=world;casts=true

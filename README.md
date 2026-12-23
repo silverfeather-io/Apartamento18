@@ -1,15 +1,17 @@
-# Apartamento 18
+# Apartamento 18 · Luz
 
-Um jogo de exploração em primeira pessoa da Silver Feather Studios. Passe uma manhã no 18º andar e descubra as lembranças de 49 objetos em seis ambientes.
+Jogo de exploração em primeira pessoa da Silver Feather Studios. Descubra 49 objetos em seis ambientes, leia no sofá e visite o hall do 18º andar.
 
-![Vista da sala](jogo/sala.jpg)
+![Sala](jogo/sala.jpg)
 
 ## Como jogar
 
-Baixe [Apartamento 18.html](Apartamento%2018.html) pelo botão de download do GitHub e abra o arquivo no Chrome ou Edge. Funciona offline, com teclado, mouse e WebGL 2.
+Baixe [Apartamento 18.html](Apartamento%2018.html) pelo botão de download do GitHub. Abra o arquivo no Chrome ou Edge com WebGL 2. Funciona offline.
 
-Use WASD para andar, Shift para correr e o mouse para olhar. Pressione E para examinar um objeto, arraste para girar e use a roda para ampliar. Use E novamente para voltar. Esc só pausa durante a exploração.
+Use WASD para caminhar, Shift para correr e o mouse para olhar. E examina objetos e encerra a inspeção. Mire o assento do sofá e pressione E para ler. W levanta. Abra a porta 18 e chame o elevador com E. Entrar na cabine encerra a sessão.
 
-## Desenvolvimento
+![Leitura em primeira pessoa](jogo/leitura.jpg)
 
-Os [fontes, instruções e testes](jogo/README.md) ficam na pasta jogo. A versão independente inclui a correção dos saltos de câmera. Three.js r188 é distribuído sob a [licença MIT](jogo/THREE-LICENSE.txt).
+## Projeto e créditos
+
+Consulte as [instruções de desenvolvimento](jogo/README.md) e os [testes](jogo/REVISAO.md). As mãos são uma adaptação de [First Person hands rigged, de David Fischer](https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db), sob [CC BY](https://creativecommons.org/licenses/by/4.0/). Veja as [alterações na malha](jogo/CREDITOS.md) e a [licença do Three.js](jogo/THREE-LICENSE.txt).

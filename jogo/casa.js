@@ -3,13 +3,38 @@ function table(x,z,w,d,h,c=oak){
  block(x,z,w,d);b(x,h-.04,z,w,.08,d,c,.035)
  for(let s of [-1,1])for(let t of [-1,1])rod([x+s*w*.4,0,z+t*d*.38],[x+s*w*.36,h-.06,z+t*d*.32],.036,wal)
 }
+const leafShapes=[]
+function foliage(x,y,z,i){
+ const k=i%3
+ if(!leafShapes[k]){
+  const geo=new T.PlaneGeometry(1,1,12,24),p=geo.attributes.position
+  for(let j=0;j<p.count;j++){
+   const u=p.getX(j)*2,v=.5+p.getY(j)
+   const lobe=(1-.54*Math.pow(Math.abs(Math.sin(v*5*pi)),16)*Math.abs(u)**3)
+   const width=Math.pow(Math.sin(pi*v),.68)*(.119-.035*v)*lobe
+   p.setXYZ(j,u*width,(v-.39)*.39,.052*u*u-.105*(v-.47)**2+.012*Math.sin(v*6*pi)*u)
+  }
+  geo.computeVertexNormals()
+  let mat=print(256,512,g=>{
+   let grad=g.createLinearGradient(0,512,0,0)
+   grad.addColorStop(0,['#194c38','#295f40','#356348'][k]);grad.addColorStop(1,['#61a46b','#98ba58','#b5c969'][k])
+   g.fillStyle=grad;g.fillRect(0,0,256,512)
+   g.strokeStyle='#e4e49787';g.lineWidth=3;g.beginPath();g.moveTo(128,512);g.lineTo(128,0);g.stroke()
+   for(let s of [-1,1])for(let j=0;j<12;j++){
+    g.lineWidth=1.4;g.beginPath();g.moveTo(128,j*46+46);g.quadraticCurveTo(128+64*s,j*46+25,128+128*s,j*46-40);g.stroke()
+   }
+  })
+  mat.side=T.DoubleSide;leafShapes[k]={geo,mat}
+ }
+ return mesh(leafShapes[k].geo,leafShapes[k].mat,x,y,z)
+}
 function pot(x,y,z,size,name,text){
  let g=item(name,text,x,y,z,()=>{
  cy(0,.14,0,.16,.28,red,.75);cy(0,.265,0,.175,.05,0xf29566);cy(0,.296,0,.15,.01,wal)
  for(let i=0;i<17;i++){
  let a=i*2.4,r=.12+rand()*.23,h=.42+rand()*.53,u=Math.cos(a)*r,v=Math.sin(a)*r
  rod([0,.27,0],[u,h,v],.006,0x436249)
- let leaf=ball(u,h,v,.16,.33,.047,[0x356456,0x589362,0x94ab55][i%3]);leaf.rotation.order='YXZ';leaf.rotation.set(.75,pi/2-a,0)
+ let leaf=foliage(u,h,v,i);leaf.rotation.order='YXZ';leaf.rotation.set(.75,pi/2-a,0)
  }
  });g.scale.setScalar(size)
 }
@@ -68,7 +93,8 @@ function shelves(x,z,a){
 }
 // Sala
 rug(2.77,2.1,2.82,2.36,0xbe674a)
-block(.72,2.28,1.1,2.35)
+block(.72,2.58,1.1,2.35)
+const sofa=group(0,0,.30,0,()=>{
 b(.73,.25,2.28,1.04,.35,2.32,sage,.11);b(.3,.6,2.28,.31,.91,2.32,0x51766e,.12)
 for(let s of [-1,1]){
  b(.75,.49,2.28+s*1.06,1.05,.47,.22,sage,.1)
@@ -76,6 +102,7 @@ for(let s of [-1,1]){
  b(.51,.79,2.28+s*.47,.23,.62,.94,sage,.11).rotation.z=.16
  item(s<0?'Almofada de linho':'Almofada de açafrão','Duas capas costuradas com as sobras de uma cortina.',.79,.79,2.28+s*.65,()=>{b(0,0,0,.22,.47,.49,s<0?iv:gold,.106).rotation.z=.31;ball(.107,0,0,.025,.04,.04,wal)},s*.26)
 }
+})
 shelves(.29,.77,pi/2);art(.105,1.78,2.42,pi/2,1.16,1.29)
 table(2.52,2.12,1.18,.72,.49)
 book(2.25,.49,2.07,blue,'Maré alta','Marquei a página com um bilhete de ônibus. Faz três verões.',-.23)
@@ -253,7 +280,7 @@ for(let x of [1.5,5.8,10.6]){cy(x,2.72,4.61,.215,.129,oak);cy(x,2.646,4.61,.19,.
 // Agrupar módulos urbanos e objetos repetidos para reduzir chamadas de desenho.
 function batch(root){
  const sets=new Map()
- for(let m of root.children)if(m.isMesh&&!m.material.transparent){
+ for(let m of root.children)if(m.isMesh&&!m.isInstancedMesh&&!m.material.transparent){
  let key=[m.geometry.uuid,m.material.uuid,m.castShadow].join()
  if(!sets.has(key))sets.set(key,[])
  sets.get(key).push(m)
@@ -265,7 +292,7 @@ function batch(root){
  root.add(inst)
  }
 }
-batch(city);batch(world)
+batch(world)
 
 // Luz indireta e recorte solar, calculados em coordenadas do apartamento.
 const indoors={value:1}
@@ -287,11 +314,20 @@ for(const mat of mats.values())if(mat.isMeshStandardMaterial){
  float sunlight=smoothstep(.56,.69,windowX)*(1.-smoothstep(5.32,5.48,windowX))*smoothstep(.36,.48,windowY)*(1.-smoothstep(2.44,2.58,windowY));
  sunlight*=smoothstep(.005,.075,min(abs(windowX-2.2),abs(windowX-3.8)));
  float sky=1.-smoothstep(.0,4.,p.z);
- float edge=min(min(p.x,12.-p.x),min(9.-p.z,p.z));
- float shade=.78+.19*sky+.09*smoothstep(0.,1.9,p.y);
+ float edge=min(min(p.x,20.-p.x),min(9.-p.z,p.z));
+ float shade=.65+.28*sky+.14*smoothstep(0.,1.9,p.y);
+ float wash=smoothstep(5.1,6.2,p.z)*(1.-smoothstep(8.1,9.,p.z));
+ shade+=wash*(.25+.19*sin(p.x*2.));
+ float morning=smoothstep(6.,6.4,windowX)*(1.-smoothstep(11.4,12.,windowX))*smoothstep(1.14,1.28,windowY)*(1.-smoothstep(2.44,2.62,windowY));
+ sunlight+=morning*.84;
+ float wallEdge=abs(p.z-4.6);
+ shade*=1.-.17*exp(-8.*abs(wallEdge-.54))*(1.-smoothstep(11.,12.,p.x));
+ if(p.x>12.)shade=.73+.32*exp(-2.*abs(p.z-4.6))+.12*cos((p.x-13.)*3.);
+ float grit=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.545);
+ shade+=.022*(grit-.5);
  shade*=.74+.26*smoothstep(.0,.51,edge);
- shade*=1.-.18*smoothstep(2.35,2.81,p.y);
- outgoingLight*=vec3(.95,.99,1.04)*shade+sunlight*vec3(.56,.38,.18);
+ shade*=1.-.24*smoothstep(2.36,2.81,p.y);
+ outgoingLight*=vec3(.95,.99,1.04)*shade+sunlight*vec3(.78,.57,.31);
  }
  #include <opaque_fragment>`)
  }

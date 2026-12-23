@@ -73,7 +73,13 @@ function setMode(m){
 function lock(){try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}
 $('start').onclick=()=>{
  sound();lock();setMode('play');$('start').textContent='Continuar　→'
- setTimeout(()=>$('tips').hidden=true,6200)
+ $('tips').textContent='WASD · andar　 Mouse · olhar　 E · interagir　 Shift · correr　 Esc · menu'
+ let shown=window.tutorialShown;try{shown ||= sessionStorage.getItem('ap18-intro')}catch{}
+ if(!shown){
+   try{sessionStorage.setItem('ap18-intro','1')}catch{}
+   window.tutorialShown=true;$('tips').hidden=false
+   window.tutorialTimer=setTimeout(()=>$('tips').hidden=true,5000)
+ }else $('tips').hidden=true
 }
 function pause(){
  setMode('menu');if(document.pointerLockElement)document.exitPointerLock()
@@ -107,7 +113,8 @@ function closeItem(restoreMouse){
 onkeydown=e=>{
  if(e.repeat)return
  if(e.code==='Escape'){if(mode==='play')pause();return}
- if(e.code==='KeyE'){if(mode==='play')inspect(target());else if(mode==='inspect')closeItem(e.isTrusted);return}
+ if(mode==='play'&&seated){if(e.code==='KeyW')standUp();return}
+ if(e.code==='KeyE'){if(mode==='play'){let g=target();if(!extraInteract(g))inspect(g)}else if(mode==='inspect')closeItem(e.isTrusted);return}
  if(mode==='play')keys.add(e.code)
 }
 onkeyup=e=>keys.delete(e.code)
@@ -116,7 +123,7 @@ onmouseup=()=>drag=false
 onmousemove=e=>{
  let dx=e.movementX,dy=e.movementY
  if(mode==='inspect'&&drag){pivot.rotateOnWorldAxis(new V(0,1,0),dx*.009);pivot.rotateOnWorldAxis(new V(1,0,0),dy*.009)}
- if(mode==='play'&&(locked||e.buttons)){
+ if(mode==='play'&&!seated&&(locked||e.buttons)){
  // Alguns drivers enviam o deslocamento de recentralização como movimento.
  if(!Number.isFinite(dx)||!Number.isFinite(dy))return
  if(Math.abs(dx)>Math.min(240,innerWidth*.35)||Math.abs(dy)>Math.min(180,innerHeight*.35))return
@@ -127,7 +134,7 @@ onmousemove=e=>{
 }
 onwheel=e=>{if(mode==='inspect')zoom=T.MathUtils.clamp(zoom*Math.exp(-.001*e.deltaY),.58,1.42)}
 function free(x,z){
- return !blocks.some(([l,r,t,u])=>(x-Math.max(l,Math.min(r,x)))**2+(z-Math.max(t,Math.min(u,z)))**2<.0484)
+ return extraFree(x,z)&&!blocks.some(([l,r,t,u])=>(x-Math.max(l,Math.min(r,x)))**2+(z-Math.max(t,Math.min(u,z)))**2<.0484)
 }
 function move(dt){
  let f=+keys.has('KeyW')-keys.has('KeyS'),s=+keys.has('KeyD')-keys.has('KeyA'),p=cam.position
@@ -147,7 +154,8 @@ function target(){
 function area(x,z){return z<4?x<6?'Sala':x<9.5?'Cozinha':'Lavanderia':z<5.2?'Corredor':x<4.5?'Escritório':x<9?'Dormitório':'Banheiro'}
 function frame(now){
  requestAnimationFrame(frame)
- let dt=Math.min(.06,(now-previous)/1000);previous=now;score()
+ let realDt=Math.max(0,(now-previous)/1000),dt=Math.min(.06,realDt);previous=now;score()
+ if(ending)return
  if(mode==='inspect'){
  if(refreshBackdrop)captureRoom()
  const t=T.MathUtils.clamp((now-openedAt)/230,0,1)
@@ -155,19 +163,45 @@ function frame(now){
  eye.position.z=4.28/Math.min(1,eye.aspect)/zoom/pop
  indoors.value=0;renderer.render(studio,eye);indoors.value=1;return
  }
- if(mode==='play'){updateLook(dt);move(dt)}
+ if(mode==='play'){if(!seated){updateLook(dt);move(dt)}else resetLook();updateExtra(seated?realDt:dt)}
  cam.rotation.set(pitch,yaw,0,'YXZ')
  if(mode==='play'){
- let current=area(cam.position.x,cam.position.z)
+ let current=cam.position.x>18?'Elevador':cam.position.x>12?'Hall · 18º andar':area(cam.position.x,cam.position.z)
  if(current!==lastRoom){
  lastRoom=current;$('room').textContent=current;$('room').style.opacity=1;clearTimeout(timer);timer=setTimeout(()=>$('room').style.opacity=0,2300)
  }
- let g=target()
- if(g!==selected){
- selected=g;$('hint').textContent=g?'E　·　'+g.name:'';$('dot').style.outline=g?'2px solid #ffce73':'none'
+ let g=seated?null:target()
+ if(g!==selected||g?.userData.action){
+ selected=g;$('hint').textContent=seated?'W　·　Levantar':g?actionHint(g):'';$('dot').style.outline=g?'2px solid #ffce73':'none'
  }
+ if(seated)$('hint').textContent='W　·　Levantar'
  }
  birds.forEach((g,i)=>{g.position.x=((now*.0018+i*1.4)%60)-20;g.children.forEach((m,k)=>m.rotation.z=(k?1:-1)*(.25+.38*Math.sin(now*.005+i)))})
+ animateRoom(now)
+ updateMirror()
  renderer.render(world,cam)
+ if(mode==='play'&&seated)drawReading()
 }
 frame(previous)
+
+// Efeitos curtos e suaves no mesmo controle de volume da música.
+function cue(event){
+ if(!audio||audio.state!=='running')return
+ const t=audio.currentTime
+ if(event==='paper'){
+  const n=Math.floor(audio.sampleRate*.54),buf=audio.createBuffer(1,n,audio.sampleRate),samples=buf.getChannelData(0)
+  let smooth=0
+  for(let i=0;i<n;i++){
+   smooth=.79*smooth+.21*(Math.random()*2-1)
+   samples[i]=smooth*.22*Math.sin(i/n*pi)**2
+  }
+  let src=audio.createBufferSource();src.buffer=buf;src.connect(gain);src.start(t)
+ }else{
+  for(let i of [0,1]){
+   let osc=audio.createOscillator(),env=audio.createGain(),start=t+i*.21
+   osc.frequency.value=i?523.25:659.25
+   env.gain.setValueAtTime(.0001,start);env.gain.exponentialRampToValueAtTime(.18,start+.028);env.gain.exponentialRampToValueAtTime(.0001,start+1.68)
+   osc.connect(env).connect(gain);osc.start(start);osc.stop(start+1.7)
+  }
+ }
+}

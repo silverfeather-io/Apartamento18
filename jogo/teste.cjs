@@ -12,8 +12,13 @@ async function run(){
  const send=(method,params={})=>new Promise(r=>{pending[++id]=r;ws.send(JSON.stringify({method,params,id}))})
  async function js(expression){let r=await send('Runtime.evaluate',{expression,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
  await send('Runtime.enable');await send('Page.enable')
+ if(fs.existsSync('../forja/projeto/play.html')){
+ await send('Page.navigate',{url:require('url').pathToFileURL(path.resolve('../forja/projeto/play.html')).href})
+ await sleep(1100)
+ console.log('Forja',await js("document.title+' / '+document.querySelector('#world').width"))
+ }
  await send('Page.navigate',{url:require('url').pathToFileURL(path.resolve('../Apartamento 18.html')).href})
- await sleep(2100)
+ await sleep(3200)
  console.log(await js('[items.length,renderer.info.render.calls,renderer.info.render.triangles]'))
  async function snap(file){fs.writeFileSync(file+'.jpg',Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:88})).data,'base64'))}
  await snap('abertura')
@@ -21,7 +26,14 @@ async function run(){
  await sleep(500);await snap('sala');await js("document.getElementById('tips').hidden=true")
  for(let [file,x,z,a] of [['cozinha',7.91,3.1,0],['quarto',5.96,5.65,3.37],['banheiro',10.46,5.66,3.21],['escritorio',2.3,5.66,3.14],['lavanderia',10.65,3.61,0]]){
  await js('cam.position.set('+x+',1.57,'+z+');yaw='+a+';pitch=-.21;void 0')
- await sleep(130);await snap(file)
+ await sleep(450);await snap(file)
+ }
+ await js("sitDown()");await sleep(620);await snap('leitura')
+ await js("standUp();cam.position.set(12.65,1.57,4.6);yaw=-Math.PI/2;pitch=-.04;void 0")
+ await sleep(620);await snap('hall')
+ for(let [file,x,z,a] of [['hall-norte',14.52,6.62,0],['hall-sul',14.67,2.61,Math.PI],['porta',10.21,4.6,-Math.PI/2],['sofa',3.39,2.67,Math.PI/2]]){
+ await js('cam.position.set('+x+',1.57,'+z+');yaw='+a+';pitch=-.16;void 0')
+ await sleep(460);await snap(file)
  }
  await js("cam.position.set(4.24,1.57,1.75);yaw=-1.52;pitch=-.68;cam.rotation.set(pitch,yaw,0,'YXZ');inspect(items.find(g=>g.name==='Controle'))")
  await sleep(850)

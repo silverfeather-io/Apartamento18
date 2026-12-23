@@ -13,8 +13,15 @@ for(let [i,j] of q){
 }
 ok(rooms.size===7,'Planta')
 setMode('play')
+yaw=0
+for(const [key,axis,direction] of [['KeyA','x',-1],['KeyD','x',1],['KeyS','z',1],['KeyW','z',-1]]){
+ cam.position.copy(orig);keys.add(key);move(.06);keys.clear()
+ ok((cam.position[axis]-orig[axis])*direction>.05,key)
+}
+yaw=.185;cam.position.copy(orig)
 const misses=[]
 for(let g of items){
+ if(g.userData.action)continue
  let box=new T.Box3().setFromObject(g),p=box.getCenter(new V()),hit=false
  for(let r of [1.1,.7,1.6,2,.44]){
  for(let j=0;j<16;j++){
@@ -68,7 +75,7 @@ onmousemove({movementX:22,movementY:12,buttons:1})
 setMode('menu');setMode('play');updateLook(1/60)
 ok(yaw===oldYaw&&pitch===oldPitch,'retomada sem salto')
 sound();score();ok(beat>0,'som');$('volume').value=0;volumeChange()
-return {camera:'OK',rooms:[...rooms],reachable:q.length,inspected:items.length-misses.length,misses,audio:audio.state}
+return {camera:'OK',rooms:[...rooms],reachable:q.length,inspected:items.filter(o=>!o.userData.action).length-misses.length,misses,audio:audio.state}
 })()
 
 

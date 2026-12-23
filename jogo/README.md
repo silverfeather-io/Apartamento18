@@ -1,20 +1,41 @@
-# Apartamento 18
-Silver Feather Studios • edição para PC
+# Apartamento 18 · Luz
 
-Abra **Apartamento 18.html** com dois cliques no Chrome ou Edge com WebGL 2. O arquivo funciona sozinho, inclusive offline. Para executar os fontes diretamente, abra jogo/index.html com os demais arquivos na mesma pasta.
+Silver Feather Studios | Exploração em primeira pessoa para PC
 
-Clique em Entrar. Caminhe com WASD e segure Shift para correr. Mova o mouse para olhar. Aproxime-se da mesa da sala e mire a moeda perto do celular. Quando aparecer o nome, pressione E. Arraste para girar e use a roda para ajustar a distância. Somente E encerra a inspeção. Esc não tem efeito nela. Se necessário, clique no cenário para voltar a controlar a câmera. Se a captura estiver bloqueada, arraste para olhar. Esc durante a exploração abre o menu. Ajuste a sensibilidade ou leve a música até zero para silenciar.
+Abra **Apartamento 18.html** no Chrome ou Edge com WebGL 2. O arquivo contém todo o jogo e funciona offline. Para editar as cenas, abra jogo/index.html com os arquivos vizinhos na mesma pasta.
 
-Explore pelo tempo que quiser. Os objetos revelam lembranças da pessoa que mora ali. Não há placar, missão, salvamento ou final obrigatório. A interação é de observação. Os eletrodomésticos são cenográficos e o espelho é estilizado, sem reflexo em tempo real.
+![Manhã na sala](sala.jpg)
 
-## Projeto
-- index.html contém a interface em português.
-- mundo.js define a planta de 12 × 9 m, materiais, iluminação, vista e formas de modelagem.
-- casa.js contém móveis, modelos procedurais, textos, sombras e aves.
-- jogo.js implementa os controles, a inspeção e a trilha instrumental original em Web Audio.
-- three.js reúne o núcleo e o renderizador de Three.js r188 sob licença MIT em THREE-LICENSE.txt. Não há outros recursos externos em tempo de execução.
-- Dentro de jogo, rode node build.cjs com Node 22 para reconstruir o HTML na pasta superior. O arquivo three.js já está pronto. vendor.cjs é apenas o utilitário opcional usado para empacotar a cópia local do Three.js no workspace original.
-- Rode node teste.cjs na mesma pasta para verificar a versão independente. O teste usa Chrome no caminho padrão do Windows, perfil temporário e Node 22. Ele atualiza as capturas JPG.
+## Exploração
 
-## Verificação
-O Chrome em modo headless abriu o HTML independente. A busca na malha de 10 cm encontrou 5.006 posições conectadas, com acesso aos seis ambientes e corredor. O teste encontrou linhas de mira para 49 de 49 objetos e simulou E, bloqueio de movimento, giro, limite de zoom, permanência com Esc, saída com E e restauração da posição. Também verificou corrida, colisão com a janela e início do contexto de áudio. As imagens dos seis ambientes e do controle foram revisadas. Os testes simulam entradas, sem validar a captura física do mouse nem a qualidade sonora em alto-falantes.
+Clique em Entrar. Caminhe com WASD, corra com Shift e olhe com o mouse. Esc pausa durante a exploração. No menu, ajuste a sensibilidade e o volume. O valor zero silencia também os efeitos. O tutorial aparece por cinco segundos na primeira entrada da aba.
+
+- Aproxime-se de um objeto até o nome aparecer na mira. E abre a inspeção, arrastar gira e a roda ajusta a distância. Só E fecha. Se o navegador soltar o mouse, clique na cena para recapturá-lo ou arraste para olhar.
+- Mire o assento ou o encosto do sofá e aperte E. As almofadas têm inspeção própria. O livro tem cinco cenas ilustradas, em ciclo. A folha começa a passar a cada dez segundos. W levanta e restaura a posição anterior.
+- Siga pelo corredor até a porta 18. Use E para abrir. Dê um passo para trás se estiver na trajetória da porta. As portas 14 a 17 são cenográficas.
+- No hall, mire o botão à direita do elevador e aperte E. Entre na cabine para encerrar. Voltar para casa reinicia o jogo. Não existe tempo limite ou obrigação de sair.
+
+![Leitura](leitura.jpg)
+
+## Edição e dependências
+
+Rode os comandos abaixo dentro de jogo com Node 22. Os testes usam o Chrome no caminho padrão do Windows em um perfil temporário. Eles atualizam as capturas locais.
+
+```
+node build.cjs
+node teste.cjs
+node teste-revisao.cjs
+```
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| index.html | Menu, HUD e despedida |
+| mundo.js | Geometria, unidades em metros, planta, luz e colisões |
+| casa.js | Móveis, 49 objetos, memórias e sombreamento |
+| arte.js | Cidade, acabamentos, espelho, vegetação decorativa e hall |
+| extensao.js | Assento, porta, cabine e fluxo da sessão |
+| leitura.js | Mãos, páginas ilustradas e animação |
+| jogo.js | Câmera, inspeção, entradas e áudio original em Web Audio |
+| three.js | Three.js r188 sob licença MIT, preservada em THREE-LICENSE.txt |
+
+As mãos usam [First Person hands rigged, de David Fischer, CC BY](CREDITOS.md). A pose adaptada está em maos.js. Os demais modelos, materiais, ilustrações e sons são produzidos em código. O pacote já contém o renderizador. vendor.cjs documenta a preparação opcional da biblioteca no workspace original. O build normal não usa esse script. Consulte REVISAO.md para ver os testes e limites.
