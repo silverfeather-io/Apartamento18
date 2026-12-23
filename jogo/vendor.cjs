@@ -1,0 +1,5 @@
+const fs=require('fs'), read=n=>fs.readFileSync('../../../../SilverAsset/node_modules/three/build/three.'+n+'.js','utf8')
+const props=s=>s.split(',').map(x=>x.trim().split(' as ').reverse().join(':')).join(',')
+let core=read('core').replace(/^export \{(.*)\};/gm,(_,s)=>'return {'+props(s)+'};')
+let mod=read('module').replace(/^import \{(.*)\} from .*$/gm,(_,s)=>'const {'+s.replaceAll(' as ',':')+'}=core;').replace(/^export .* from .*$/gm,'').replace(/^export \{(.*)\};/gm,(_,s)=>'return {...core,'+props(s)+'};')
+fs.writeFileSync('three.js','var THREE=(()=>{const core=(()=>{\n'+core+'\n})();\n'+mod+'\n})();')

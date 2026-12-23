@@ -1,0 +1,40 @@
+const {spawn}=require('child_process'),fs=require('fs'),path=require('path')
+const dir=fs.mkdtempSync(path.join(require('os').tmpdir(),'ap18-'))
+const chrome=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--enable-unsafe-swiftshader','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'--window-size=1080,700','about:blank'],{windowsHide:true})
+const sleep=t=>new Promise(r=>setTimeout(r,t))
+async function run(){
+ let port
+ for(let i=0;i<80&&!port;i++){await sleep(100);try{port=fs.readFileSync(dir+'/DevToolsActivePort','utf8').split('\n')[0]}catch{}}
+ const tabs=await (await fetch('http://127.0.0.1:'+port+'/json')).json()
+ let ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl),id=0,pending={}
+ await new Promise(r=>ws.onopen=r)
+ ws.onmessage=e=>{let o=JSON.parse(e.data);if(o.id)pending[o.id](o.result);if(o.method==='Runtime.exceptionThrown')console.log(o.params.exceptionDetails.exception.description)}
+ const send=(method,params={})=>new Promise(r=>{pending[++id]=r;ws.send(JSON.stringify({method,params,id}))})
+ async function js(expression){let r=await send('Runtime.evaluate',{expression,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
+ await send('Runtime.enable');await send('Page.enable')
+ await send('Page.navigate',{url:require('url').pathToFileURL(path.resolve('../Apartamento 18.html')).href})
+ await sleep(2100)
+ console.log(await js('[items.length,renderer.info.render.calls,renderer.info.render.triangles]'))
+ async function snap(file){fs.writeFileSync(file+'.jpg',Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:88})).data,'base64'))}
+ await snap('abertura')
+ console.log(await js(fs.readFileSync('verificar.js','utf8')))
+ await sleep(500);await snap('sala');await js("document.getElementById('tips').hidden=true")
+ for(let [file,x,z,a] of [['cozinha',7.91,3.1,0],['quarto',5.96,5.65,3.37],['banheiro',10.46,5.66,3.21],['escritorio',2.3,5.66,3.14],['lavanderia',10.65,3.61,0]]){
+ await js('cam.position.set('+x+',1.57,'+z+');yaw='+a+';pitch=-.21;void 0')
+ await sleep(130);await snap(file)
+ }
+ await js("cam.position.set(4.24,1.57,1.75);yaw=-1.52;pitch=-.68;cam.rotation.set(pitch,yaw,0,'YXZ');inspect(items.find(g=>g.name==='Controle'))")
+ await sleep(850)
+ await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
+ if(!await js("mode==='inspect'&&studio.background.isCanvasTexture&&examined.visible"))throw Error('Esc / fundo')
+ await snap('controle')
+ await send('Input.dispatchKeyEvent',{type:'keyDown',key:'e',code:'KeyE',windowsVirtualKeyCode:69})
+ await sleep(280)
+ if(!await js("mode==='play'&&!examined"))throw Error('E')
+ console.log('Fundo, Esc e E OK')
+ await send('Browser.close');ws.close()
+}
+run().catch(e=>{console.error(e);chrome.kill();process.exit(1)})
+
+
+

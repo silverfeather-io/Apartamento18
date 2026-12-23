@@ -1,0 +1,14 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><title>Apartamento 18 • Silver Feather Studios</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#293d38;color:#fff9e9;font:16px system-ui;overflow:hidden}canvas,#menu,#hud,#detail{position:fixed;inset:0}canvas{z-index:-1}#menu{padding:8vh 7vw;background:linear-gradient(90deg,#142c28ee,transparent 75%);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+[hidden]{display:none!important}small{font:bold 11px system-ui;letter-spacing:3px;text-transform:uppercase}h1,h2{font:normal clamp(46px,7vw,125px)/.95 Georgia;letter-spacing:-.055em;margin:4vh 0 2vh}i{color:#ffd098}p{line-height:1.65;margin:12px 0 24px}button{cursor:pointer;border:none;background:#ffe1aa;color:#283a33;padding:15px 29px;border-radius:40px;font:bold 16px system-ui}button:hover{background:white}label{display:flex;justify-content:space-between;width:290px;margin-top:16px;font-size:14px}input{accent-color:#ffd098}#hud,#detail{text-align:center;pointer-events:none;text-shadow:0 1px 5px #142a25}#dot,#hint,#room,#info,.help{position:absolute;left:50%;transform:translateX(-50%)}#dot{top:50%;width:6px;height:6px;background:white;border-radius:100%;box-shadow:0 0 3px #222;transform:translate(-50%,-50%)}#hint,#room,.help{background:#183832d9;border-radius:22px;padding:9px 18px;font-size:14px}#hint{top:55%}#hint:empty{display:none}#room{top:4%;transition:opacity 1s}#info{bottom:3%;width:90%}h2{font-size:36px;margin:0}.help{bottom:5%;white-space:nowrap}#detail small{display:block;margin-top:5vh}#info p{margin:10px}#menu p{font-size:15px} 
+#detail small,#info{background:#182e28bf;border-radius:20px;padding:10px 20px;width:fit-content;max-width:92%;margin-inline:auto}#info{min-width:min(520px,90%)}#detail small{font-size:12px;letter-spacing:1.5px}#info p{margin:6px 0}</style><body>
+<section id="menu"><small>☼　 Silver Feather Studios</small><h1>Apartamento <i>18</i></h1>
+<p>Uma manhã sem pressa. Cada objeto guarda uma história.</p>
+<button id="start">Entrar　→</button>
+<p>WASD　 Caminhar　　 Shift　 Correr<br>Mouse　 Olhar　　　　 E　 Examinar<br>Esc　 Pausar a exploração</p>
+<label>Música <input type=range id=volume value=35 aria-label="Volume"></label>
+<label>Sensibilidade <input type=range id=sense min=10 value=36></label></section>
+<div id=hud hidden><div id=dot></div><div id=hint></div><div id=room></div><div class=help id=tips>WASD · andar　　Mouse · olhar　　E · examinar　　Esc · menu</div></div>
+<div id=detail hidden><small>Arraste para girar　 /　 Roda para ampliar　 /　 E para voltar</small><div id=info><h2 id=nameplate></h2><p id=story></p></div></div>
+<script src=three.js></script><script src=mundo.js></script><script src=casa.js></script><script src=jogo.js></script></body></html>
