@@ -1,4 +1,5 @@
 const fs=require('node:fs')
 const read=f=>fs.readFileSync(f,'utf8')
 let html=read('index.html').replace(/<script src=([\w.]+)><\/script>/g,(_,file)=>'<script>\n'+read(file).replace(/<\/script/gi,'<\\/script')+'\n</script>')
+html=html.replace(/<img src="([^"]+\.(png|jpg))"/g,(_,path,ext)=>!fs.existsSync(path)&&ext==='jpg'?'<img hidden':'<img src="data:image/'+(ext==='jpg'?'jpeg':'png')+';base64,'+fs.readFileSync(path).toString('base64')+'"')
 fs.writeFileSync('../Apartamento 18.html',html+'\n<!--\n'+read('THREE-LICENSE.txt')+'\n-->')

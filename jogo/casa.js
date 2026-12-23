@@ -112,19 +112,15 @@ item('Um real','Saiu do bolso do casaco no primeiro dia de mudança.',2.76,.494,
  for(let i=0;i<24;i++)cy(.019*Math.cos(i*pi/12),0,.019*Math.sin(i*pi/12),.00065,.0045,iv)
  b(0,.0024,0,.003,.0005,.019,iv);b(-.003,.0024,-.007,.008,.0005,.003,iv)
 })
-item('Celular','08:18 · “Cheguei bem. Daqui também dá pra ver a sua janela.”',2.51,.499,2.27,()=>{
- b(0,0,0,.084,.016,.168,dark,.008);b(0,.008,0,.076,.002,.154,blue,.001)
- cy(0,.009,-.018,.023,.002,gold);b(0,.01,.035,.064,.002,.018,iv)
- for(let i=0;i<2;i++)cy(-.024,-.009,-.062+i*.023,.01,.004,metal)
-},-.32)
-pot(4.71,0,.72,1.54,'Costela-de-adão','Quando me mudei, cabia na palma da mão. Agora já procura a janela.');block(4.71,.72,.54,.54)
+// O celular usa o mesmo modelo da pose no banheiro, montado em celular.js.
+
 group(5.53,0,1.38,-pi/2,()=>{
  b(0,.31,0,1.88,.42,.58,wal,.038)
  for(let s of [-1,0,1]){b(.61*s,.32,.292,.58,.33,.025,oak,.012);b(.61*s,.39,.318,.17,.021,.025,dark)}
  item('Televisão','Aos domingos, a sala vira cinema. A sessão começa quando a pipoca fica pronta.',-.12,.52,-.09,()=>{
  b(0,.57,0,1.39,.82,.065,dark,.027)
  let screen=print(640,360,g=>{let grad=g.createLinearGradient(0,0,640,360);grad.addColorStop(0,'#455963');grad.addColorStop(1,'#111723');g.fillStyle=grad;g.fillRect(0,0,640,360);g.fillStyle='#ffffff0a';g.rotate(.35);g.fillRect(180,-200,120,600)})
- panel(0,.57,.034,1.34,.77,screen)
+ panel(0,.57,.034,1.34,.77,screen).name='Painel TV'
  for(let s of [-1,1])rod([s*.46,.2,0],[s*.53,.01,.105],.019,dark)
  })
  item('Videogame','O arquivo salvo ainda tem o nome que meu irmão inventou.',.72,.52,.04,()=>{
@@ -150,14 +146,22 @@ function sink(x,z,h,side=1){
  cy(x,h+.18,z-.25*side,.021,.34,metal);rod([x,h+.345,z-.25*side],[x,h+.345,z],.021,metal);cy(x,h+.31,z,.022,.09,metal)
 }
 for(let i=0;i<3;i++)cabinet(6.65+i*1.1,.47,1.09,.89,sage)
-sink(7.75,.5,.89)
+// Torneira alta com pescoço curvo e arejador.
+b(7.75,.924,.5,.68,.018,.475,metal,.009)
+b(7.75,.935,.5,.614,.012,.418,0x506c70,.005)
+cy(7.75,.944,.5,.043,.009,dark)
+const tapCurve=new T.CatmullRomCurve3([[.94,.25],[1.283,.25],[1.342,.267],[1.36,.326],[1.36,.444],[1.339,.491],[1.304,.50]].map(([y,z])=>new V(7.75,y,z)))
+mesh(new T.TubeGeometry(tapCurve,52,.019,24,false),metal,0,0,0)
+cy(7.75,1.302,.5,.022,.04,metal);cy(7.75,1.282,.5,.019,.005,dark)
+cy(7.75,.958,.25,.036,.071,metal);rod([7.75,1,.25],[7.81,1,.25],.015,metal)
+cy(7.81,1.043,.25,.007,.093,metal)
 b(6.65,.51,.842,.91,.63,.05,dark,.023);b(6.65,.47,.87,.79,.42,.016,0x48545a);b(6.65,.74,.91,.76,.036,.06,metal)
 for(let i=0;i<4;i++){let x=6.65+(i%2-.5)*.45,z=.48+(i<2?-.16:.16);cy(x,.93,z,.14,.021,dark);cy(x,.944,z,.105,.012,metal);cy(6.35+i*.2,.84,.88,.033,.047,metal).rotation.x=pi/2}
-item('Caçarola','A primeira sopa que fiz aqui alimentou metade do andar.',6.425,.95,.64,()=>{
- cy(0,.085,0,.126,.17,red,.9);cy(0,.174,0,.134,.018,iv);ball(0,.195,0,.06,.036,.06,wal);for(let s of [-1,1])b(.14*s,.12,0,.073,.03,.063,dark,.014)
+item('Caçarola','A primeira sopa que fiz aqui alimentou metade do andar.',6.425,.99,.64,()=>{
+ cy(0,.085,0,.126,.17,red,.9);group(0,0,0,0,()=>{cy(0,.174,0,.134,.018,iv);ball(0,.195,0,.06,.036,.06,wal)}).name="Tampa";for(let s of [-1,1])b(.14*s,.12,0,.073,.03,.063,dark,.014)
 })
 item('Tábua de corte','Uma marca de faca para cada domingo.',8.64,.921,.48,()=>{b(0,.017,0,.44,.034,.34,oak,.016);b(.252,.017,0,.13,.034,.086,oak,.015)})
-for(let i=0;i<3;i++)item(['Mexerica','Limão','Maçã'][i],['O cheiro atravessa a cozinha toda.','Da varanda da vizinha do 17.','Guardei a mais bonita para a viagem.'][i],8.5+i*.126,.957,.51+Math.sin(i*3.8)*.09,()=>{
+for(let i=0;i<3;i++)item(['Mexerica','Limão','Maçã'][i],['O cheiro atravessa a cozinha toda.','Da varanda da vizinha do 17.','Guardei a mais bonita para a viagem.'][i],8.46+i*.142,.924,.225,()=>{
  ball(0,.055,0,.115,.108,.115,[gold,0x90ac42,red][i]);cy(0,.113,0,.005,.04,wal);ball(.02,.123,0,.05,.012,.029,sage)
 })
 item('Colheres de pau','A menor era minha baqueta quando eu tinha seis anos.',9.16,.92,.39,()=>{
@@ -166,7 +170,7 @@ item('Colheres de pau','A menor era minha baqueta quando eu tinha seis anos.',9.
 })
 block(6.59,3.47,.94,.93)
 group(6.59,0,3.47,pi,()=>{group(-6.59,0,-1.52,0,()=>{
-for(let [y,h] of [[.72,1.4],[1.76,.65]]){
+for(let [y,h] of [[1.76,.65]]){
  b(6.59,y,1.52,.94,h,.88,iv,.06);b(6.59,y,1.96,.91,h-.02,.09,0xd6e5da,.044);b(6.92,y,2.035,.036,h*.55,.056,metal,.017)
 }
 item('Ímã de geladeira','Uma montanha de barro da primeira viagem sozinho.',6.5,1.76,2.02,()=>{ball(0,0,0,.14,.14,.036,gold);cy(0,-.01,.018,.003,.092,sage,19)})
@@ -178,9 +182,7 @@ table(8.68,3.55,1.26,.66,.83)
 mug(8.38,.83,3.47,red,'Chá de hibisco','Esfriou enquanto eu acompanhava os aviões.')
 pot(9,.83,3.55,.56,'Manjericão','Bastaram água e uma janela virada para o sol.')
 cabinet(10.28,.55,1.22,.9,iv);sink(10.28,.56,.9)
-block(11.39,.61,.91,.91);b(11.39,.53,.61,.91,1.05,.91,white,.045)
-for(let [r,z,c] of [[.332,1.08,metal],[.27,1.106,dark],[.214,1.13,blue]])cy(11.39,.46,z,r,.042,c).rotation.x=pi/2
-b(11.19,.923,1.074,.34,.12,.03,dark);cy(11.66,.92,1.09,.066,.05,metal).rotation.x=pi/2
+block(11.39,.61,.91,1.04)
 for(let i=0;i<2;i++)item(i?'Amaciante':'Sabão líquido','Roupa limpa e janela aberta. É assim que sei que é sábado.',11.25+i*.25,1.06,.65,()=>{
  cy(0,.138,0,.089,.276,i?sage:blue,.92);ball(0,.269,0,.177,.114,.177,i?sage:blue);cy(0,.337,0,.046,.052,red);cy(0,.14,0,.09,.117,iv)
 })
@@ -188,7 +190,7 @@ block(11.51,3.24,.64,.64)
 item('Cesto de palha','Comprei na feira antes de ter máquina de lavar.',11.51,0,3.24,()=>{
  cy(0,.32,0,.32,.64,oak,.8)
  for(let i=0;i<15;i++)ring(0,.04+i*.042,0,.26+i*.0044,.011,wal).rotation.x=pi/2
- ball(0,.64,0,.59,.21,.58,iv)
+ ball(0,.64,0,.59,.21,.58,iv).name='Roupa'
 })
 rod([10,2.2,1.52],[11.9,2.2,1.52],.012,metal)
 for(let i=0;i<3;i++)item(['Pano de prato','Toalha de rosto','Fronha'][i],'Lá fora venta tanto que tudo seca antes do almoço.',10.32+i*.55,2.2,1.52,()=>{
@@ -263,8 +265,11 @@ item('Sabonete de lavanda','Trouxe da pousada da serra. Ainda perfuma a gaveta.'
 item('Porta-escovas','Um copo que lascou e ganhou outra função.',10.46,.91,8.49,()=>{
  cy(0,.067,0,.056,.134,iv,.86);for(let s of [-1,1]){b(.022*s,.146,0,.014,.23,.018,s<0?sage:red);b(.022*s,.25,-.012,.016,.04,.018,iv)}
 })
-block(9.51,6.29,.78,.55);b(9.28,.55,6.29,.29,.83,.51,white,.066);cy(9.28,.973,6.29,.043,.019,metal)
+block(9.51,6.29,.78,.55);
+const toilet=group(0,0,0,0,()=>{
+b(9.28,.55,6.29,.29,.83,.51,white,.066);cy(9.28,.973,6.29,.043,.019,metal)
 cy(9.62,.21,6.29,.19,.42,iv,.72);ball(9.62,.407,6.29,.68,.244,.48,white);ball(9.62,.522,6.29,.63,.065,.47,iv)
+})
 item('Papel higiênico','O último rolo. Preciso anotar na lista.',9.19,.785,6.93,()=>{cy(0,0,0,.089,.124,iv).rotation.x=pi/2;cy(0,0,0,.026,.126,oak).rotation.x=pi/2})
 b(11.34,.035,8.23,1.16,.06,1.33,iv)
 block(10.79,8.35,.046,1.1)

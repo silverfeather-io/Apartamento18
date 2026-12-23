@@ -17,6 +17,10 @@ Clique em Entrar. Caminhe com WASD, corra com Shift e olhe com o mouse. Esc paus
 
 ![Leitura](leitura.jpg)
 
+## Atividades
+
+Veja os [controles completos](../README.md). atividades.js faz a seleção contextual, controla o anel de três segundos, a TV e o jogo no monitor. cozinha.js contém os ingredientes, o corte, a cocção e o som de contato. lavanderia.js gera o tambor, a água, o motor e o ciclo. Os objetos de cena usam coordenadas em metros e os elementos no interior do tambor usam raio normalizado. A planta que obstruía a TV foi retirada da cena e da colisão.
+
 ## Edição e dependências
 
 Rode os comandos abaixo dentro de jogo com Node 22. Os testes usam o Chrome no caminho padrão do Windows em um perfil temporário. Eles atualizam as capturas locais.
@@ -24,6 +28,7 @@ Rode os comandos abaixo dentro de jogo com Node 22. Os testes usam o Chrome no c
 ```
 node build.cjs
 node teste.cjs
+node teste.cjs --atividades
 node teste-revisao.cjs
 ```
 
@@ -42,4 +47,30 @@ As mãos usam [First Person hands rigged, de David Fischer, CC BY](CREDITOS.md).
 
 ## Modelos
 
-Os 55 arquivos GLB ficam em ../assets/modelos. O jogo já inclui a pose das mãos. Os utilitários opcionais preparar.mjs e exportar.cjs rodam a partir de jogo no workspace original com a biblioteca SilverAsset e o FBX em ../assets/maos/fps-hands.fbx. Não são necessários para jogar nem para reconstruir o HTML.
+Os 55 GLBs em ../assets/modelos são referências da publicação fc2c098, inclusive a planta removida da cena. A montagem atual e os novos modelos e materiais são gerados em código. O jogo já inclui a pose das mãos. Os utilitários opcionais preparar.mjs e exportar.cjs rodam a partir de jogo no workspace original com a biblioteca SilverAsset e o FBX em ../assets/maos/fps-hands.fbx. Não são necessários para jogar nem para reconstruir o HTML.
+
+## Celular no banheiro
+
+Em jogo/, execute `node build.cjs` e depois `node teste.cjs --celular`. Abra o HTML na pasta superior. Mire o vaso e use E. Clique nos aplicativos e em Início. E ou W levanta na tela inicial. Esc pausa. O celular da mesa continua disponível para inspeção.
+
+celular.js controla modelo, pose, câmera e projeção dos cliques. aplicativos.js desenha a tela e mantém o estado em memória. Mural e Mesa são simulações locais sem autenticação ou pagamentos.
+
+Apenas Bitcoin usa internet. Ao abrir ou atualizar, consulta [CoinLore](https://www.coinlore.com/cryptocurrency-data-api) via HTTPS, sem chave, com cache de 60 s e intervalo mínimo de 15 s entre tentativas. O horário é o da consulta local. O teste pelo HTML local validou CORS no Chrome. A Coinbase [documenta CORS](https://docs.cdp.coinbase.com/coinbase-app/api-architecture/cors), mas os [termos de dados de mercado](https://www.coinbase.com/legal/market_data) restringem a redistribuição. Por isso usamos a CoinLore.
+
+## Chat e geladeira
+
+Em jogo/, rode `node build.cjs`, `node teste.cjs --celular --chat` e `node teste.cjs --atividades`. O Chat usa uma árvore de diálogo local em aplicativos.js. celular.js avança a contagem durante a pose ativa e reinicia o tempo ao levantar. Clique no aviso ou em Chat e escolha uma resposta. Início volta ao celular. E ou W levanta na tela inicial. A sessão termina ao recarregar o HTML.
+
+Em cozinha.js, E na bandeja confirma o ingrediente e solicita o fechamento. O movimento verifica a distância do jogador ao arco percorrido pela porta em cada quadro. Saia do caminho para retomar automaticamente.
+
+## Refeição e lavagem
+
+refeicao.js gera as louças, mãos, comida, utensílios, água, queimador e sons contínuos. cozinha.js coordena os estados de preparo, prato servido e prato sujo. O modelo fica disponível para I apenas quando servido. E come ou lava conforme o estado. A próxima receita fica disponível depois da lavagem.
+
+Na pasta jogo/, execute `node build.cjs` e `node teste.cjs --atividades`. A captura preparo.jpg registra o queimador. sopa.jpg, macarrao.jpg e louca.jpg registram a pose em primeira pessoa.
+
+## Menu Revista e abertura
+
+O index.html referencia o PNG original em ../referencias/silver-feather-logo.png e as fotos locais. menu.js contém a navegação, o temporizador de 7 segundos, a configuração e o mapa de teclas. O navegador salva as escolhas em ap18-preferencias. As teclas de ação também valem para leitura, TV, celular e computador. Esc é reservado. O volume geral controla os dois canais do Web Audio.
+
+Execute `node build.cjs` em jogo/ para incorporar scripts e imagens no HTML independente. Para atualizar as fotos depois de mudar o apartamento, faça um primeiro build, execute `node teste.cjs --fotos` e reconstrua o HTML. Esse modo sobrescreve somente sala.jpg, cozinha.jpg, quarto.jpg e escritorio.jpg a partir do jogo sem HUD. A regressão normal preserva as fotos. Use `node teste.cjs --menu` para verificar a abertura e as opções.

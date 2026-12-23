@@ -8,20 +8,43 @@ async function run(){
  const tabs=await (await fetch('http://127.0.0.1:'+port+'/json')).json()
  let ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl),id=0,pending={}
  await new Promise(r=>ws.onopen=r)
- ws.onmessage=e=>{let o=JSON.parse(e.data);if(o.id)pending[o.id](o.result);if(o.method==='Runtime.exceptionThrown')console.log(o.params.exceptionDetails.exception.description)}
+ ws.onmessage=e=>{let o=JSON.parse(e.data);if(o.id)pending[o.id](o.result);if(o.method==='Runtime.consoleAPICalled'&&o.params.type==='error')console.error(o.params.args.map(a=>a.value).join(' ').slice(-800));if(o.method==='Runtime.exceptionThrown')console.log(o.params.exceptionDetails.exception.description)}
  const send=(method,params={})=>new Promise(r=>{pending[++id]=r;ws.send(JSON.stringify({method,params,id}))})
  async function js(expression){let r=await send('Runtime.evaluate',{expression,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
  await send('Runtime.enable');await send('Page.enable')
+ if(process.argv.includes('--fotos'))await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false})
  await send('Page.navigate',{url:require('url').pathToFileURL(path.resolve('../Apartamento 18.html')).href})
- await sleep(3200)
+ if(process.argv.includes('--menu')){
+  await require('./teste-menu.cjs')({js,send,sleep,snap})
+  await send('Browser.close');ws.close();return
+ }
+ await sleep(3200);for(let i=0;i<50&&!await js('window.document.getElementById(\'intro\').hidden');i++)await sleep(100)
  console.log(await js('[items.length,renderer.info.render.calls,renderer.info.render.triangles]'))
  async function snap(file){fs.writeFileSync(file+'.jpg',Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:88})).data,'base64'))}
+ if(process.argv.includes('--fotos')){
+  await js("setMode('play');document.getElementById('hud').style.visibility='hidden';void 0")
+  for(const [name,x,z,a,p] of [['sala',3.68,3.47,.185,-.15],['cozinha',7.91,3.1,0,-.18],['quarto',5.96,5.65,3.37,-.21],['escritorio',2.3,5.66,3.14,-.21]]){
+   await js('cam.position.set('+x+',1.57,'+z+');yaw='+a+';pitch='+p+';void 0')
+   await sleep(850);await snap(name)
+  }
+  await send('Browser.close');ws.close();return
+ }
+ if(process.argv.includes('--celular')){
+  await require('./teste-celular.cjs')({js,send,sleep,snap})
+  await send('Browser.close');ws.close();return
+ }
+ if(process.argv.includes('--atividades')){
+  const test=async code=>{const result=await js('(()=>{'+code+'})()');if(result)console.log(result)}
+  const shot=async(name,code)=>{await js(code+';void 0');await sleep(570);await snap(name)}
+  await require('./teste-atividades.cjs')({test,shot,js,sleep})
+  await send('Browser.close');ws.close();return
+ }
  await snap('abertura')
  console.log(await js(fs.readFileSync('verificar.js','utf8')))
- await sleep(500);await snap('sala');await js("document.getElementById('tips').hidden=true")
+ await sleep(500);await js("document.getElementById('tips').hidden=true")
  for(let [file,x,z,a] of [['cozinha',7.91,3.1,0],['quarto',5.96,5.65,3.37],['banheiro',10.46,5.66,3.21],['escritorio',2.3,5.66,3.14],['lavanderia',10.65,3.61,0]]){
  await js('cam.position.set('+x+',1.57,'+z+');yaw='+a+';pitch=-.21;void 0')
- await sleep(450);await snap(file)
+ await sleep(450);if(['banheiro','lavanderia'].includes(file))await snap(file)
  }
  await js("sitDown()");await sleep(620);await snap('leitura')
  await js("standUp();cam.position.set(12.65,1.57,4.6);yaw=-Math.PI/2;pitch=-.04;void 0")

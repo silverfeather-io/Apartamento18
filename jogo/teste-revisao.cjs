@@ -13,7 +13,7 @@ async function run(){
  async function js(expression){let r=await send('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
  await send('Page.enable')
  await send('Page.navigate',{url:require('node:url').pathToFileURL(path.resolve('../Apartamento 18.html')).href})
- await sleep(3500)
+ await sleep(5300)
  await js("$('start').click();void 0")
  await sleep(100)
  if(!await js("!$('tips').hidden&&mode==='play'"))throw Error('Tutorial inicial')
@@ -62,7 +62,7 @@ async function run(){
  await sleep(1300)
  fs.writeFileSync('despedida.jpg',Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:90})).data,'base64'))
  await js("document.querySelector('#ending button').click()")
- await sleep(3200)
+ await sleep(3200);for(let i=0;i<50&&!await js('window.document.getElementById(\'intro\').hidden');i++)await sleep(100)
  if(!await js("mode==='menu'&&!ending&&doorAmount===0&&liftAmount===0"))throw Error('Reinício')
  await js("$('start').click();void 0")
  if(!await js("$('tips').hidden"))throw Error('Tutorial duplicado')

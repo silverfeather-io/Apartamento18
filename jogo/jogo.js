@@ -19,7 +19,7 @@ const keyLight=new T.DirectionalLight(0xffefda,2.18);keyLight.position.set(3,5,4
 const rim=new T.DirectionalLight(0xffcd88,2);rim.position.set(-3,1,-3)
 studio.add(pivot,keyLight,rim,new T.HemisphereLight(0xffffff,0xf0d4bd,1.54))
 cam.position.set(3.68,1.57,3.47);cam.rotation.order='YXZ'
-let yaw=.185,pitch=-.15,mode='menu',selected=null,zoom=1,drag=false,locked=false,lastRoom='',timer,previous=performance.now(),audio,gain,nextNote=0,beat=0
+let yaw=.185,pitch=-.15,mode='menu',selected=null,zoom=1,drag=false,locked=false,lastRoom='',timer,previous=performance.now(),audio,gain,musicBus,effectBus,nextNote=0,beat=0
 function resize(){
  refreshBackdrop=true
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight)
@@ -29,12 +29,16 @@ resize();onresize=resize
 function sound(){
  if(!audio){
  audio=new AudioContext();gain=audio.createGain();gain.gain.value=0;gain.connect(audio.destination)
+ musicBus=audio.createGain();effectBus=audio.createGain();musicBus.connect(gain);effectBus.connect(gain)
  nextNote=audio.currentTime+.1
  }
  audio.resume();volumeChange()
 }
 function volumeChange(){
- if(audio)gain.gain.setTargetAtTime($('volume').value*.002,audio.currentTime,.08)
+ if(!audio)return
+ musicBus.gain.setTargetAtTime($('music').value/100,audio.currentTime,.08)
+ effectBus.gain.setTargetAtTime($('effects').value/100,audio.currentTime,.08)
+ gain.gain.setTargetAtTime($('volume').value*.002,audio.currentTime,.08)
 }
 $('volume').oninput=volumeChange
 function score(){
@@ -46,7 +50,7 @@ function score(){
  function note(n,len,amp){
  const voice=audio.createOscillator(),env=audio.createGain(),t=nextNote
  voice.frequency.value=440*2**((n-69)/12);env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(amp,t+.075);env.gain.exponentialRampToValueAtTime(.0001,t+len)
- voice.connect(env).connect(gain);voice.start(t);voice.stop(t+len+.02)
+ voice.connect(env).connect(musicBus);voice.start(t);voice.stop(t+len+.02)
  }
  if(i===0)note(chord[0]-12,5,.39)
  if(i!==7)note(chord[[0,1,2,3,1,4,2][i]],2.9,.29)
@@ -66,14 +70,16 @@ function updateLook(dt){
 }
 function setMode(m){
  resetLook()
- mode=m;keys.clear();drag=false
+ if(m!=='play')cancelHold()
+ mode=m;magazine.schedule();keys.clear();drag=false
  $('menu').hidden=m!=='menu';$('hud').hidden=m!=='play';$('detail').hidden=m!=='inspect'
- canvas.style.cursor=m==='menu'?'default':m==='inspect'?'grab':'none'
+ canvas.style.cursor=m==='menu'||focusTask==='phone'?'default':m==='inspect'?'grab':'none'
 }
 function lock(){try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}
 $('start').onclick=()=>{
- sound();lock();setMode('play');$('start').textContent='Continuar　→'
- $('tips').textContent='WASD · andar　 Mouse · olhar　 E · interagir　 Shift · correr　 Esc · menu'
+ if(mode!=='menu'||!$('settings').hidden||!magazine.ready)return
+ sound();if(focusTask!=='phone')lock();setMode('play');$('start').textContent='Continuar　→'
+ $('tips').textContent=magazine.hint('WASD · andar　 Mouse · olhar　 E · interagir　 Shift · correr　 Esc · menu')
  let shown=window.tutorialShown;try{shown ||= sessionStorage.getItem('ap18-intro')}catch{}
  if(!shown){
    try{sessionStorage.setItem('ap18-intro','1')}catch{}
@@ -88,7 +94,7 @@ document.onpointerlockchange=()=>{
  resetLook()
  locked=document.pointerLockElement===canvas
  if(locked&&$("tips").textContent.startsWith("Clique"))$("tips").hidden=true
- if(!locked&&mode==='play')pause()
+ if(!locked&&mode==='play'&&focusTask!=='phone')pause()
 }
 onblur=()=>{keys.clear();drag=false;if(mode==='play')pause()}
 document.addEventListener('visibilitychange',()=>{if(audio)document.hidden?audio.suspend():audio.resume()})
@@ -100,7 +106,7 @@ function inspect(g){
  $('nameplate').textContent=g.name;$('story').textContent=g.userData.text
  let copy=g.clone(),bounds=new T.Box3().setFromObject(copy),size=bounds.getSize(new V()).length()
  copy.position.sub(bounds.getCenter(new V()))
- pivot.clear();pivot.add(copy);pivot.scale.setScalar(2/size);pivot.rotation.set(bounds.max.y-bounds.min.y<size*.38?.97:.25,-.29,0);zoom=1
+ pivot.clear();pivot.add(copy);pivot.scale.setScalar(2/size);pivot.rotation.set(bounds.max.y-bounds.min.y<size*.38?.97:.25,-.29,0);if(g===phone.tablePhone){copy.rotation.y=0;pivot.rotation.set(1.48,-.015,-.12)}zoom=1
 }
 function closeItem(restoreMouse){
  examined=null;pivot.clear();setMode('play');selected=null;$('hint').textContent=''
@@ -110,20 +116,24 @@ function closeItem(restoreMouse){
   lock()
  }
 }
-onkeydown=e=>{
+onkeydown=event=>{
+ if(mode==='menu'){magazine.key(event);return}
+ const e={code:magazine.logical(event.code),repeat:event.repeat,isTrusted:event.isTrusted}
+ if(mode==='play'&&activityKey(e))return
  if(e.repeat)return
  if(e.code==='Escape'){if(mode==='play')pause();return}
  if(mode==='play'&&seated){if(e.code==='KeyW')standUp();return}
- if(e.code==='KeyE'){if(mode==='play'){let g=target();if(!extraInteract(g))inspect(g)}else if(mode==='inspect')closeItem(e.isTrusted);return}
+ if(e.code==='KeyE'){if(mode==='play'){let g=target();if(!useThing(g)&&!extraInteract(g))inspect(g)}else if(mode==='inspect')closeItem(e.isTrusted);return}
  if(mode==='play')keys.add(e.code)
 }
-onkeyup=e=>keys.delete(e.code)
-canvas.onmousedown=()=>{if(mode==='play'&&!locked)lock();if(mode==='inspect')drag=true}
+onkeyup=e=>{if(mode==='menu')return;const code=magazine.logical(e.code);keys.delete(code);if(code==='KeyE')releaseHold()}
+canvas.onmousedown=e=>{if(focusTask==='phone'){if(mode==='play')phone.click(e);return}if(mode==='play'&&!locked)lock();if(mode==='inspect')drag=true}
 onmouseup=()=>drag=false
 onmousemove=e=>{
+ if(focusTask==='phone'&&mode==='play'){phone.hover(e);return}
  let dx=e.movementX,dy=e.movementY
  if(mode==='inspect'&&drag){pivot.rotateOnWorldAxis(new V(0,1,0),dx*.009);pivot.rotateOnWorldAxis(new V(1,0,0),dy*.009)}
- if(mode==='play'&&!seated&&(locked||e.buttons)){
+ if(mode==='play'&&!seated&&!focusTask&&(locked||e.buttons)){
  // Alguns drivers enviam o deslocamento de recentralização como movimento.
  if(!Number.isFinite(dx)||!Number.isFinite(dy))return
  if(Math.abs(dx)>Math.min(240,innerWidth*.35)||Math.abs(dy)>Math.min(180,innerHeight*.35))return
@@ -132,9 +142,9 @@ onmousemove=e=>{
  lookY+=dy*k
  }
 }
-onwheel=e=>{if(mode==='inspect')zoom=T.MathUtils.clamp(zoom*Math.exp(-.001*e.deltaY),.58,1.42)}
+onwheel=e=>{if(focusTask==='phone'&&mode==='play')phone.wheel(e);else if(mode==='inspect')zoom=T.MathUtils.clamp(zoom*Math.exp(-.001*e.deltaY),.58,1.42)}
 function free(x,z){
- return extraFree(x,z)&&!blocks.some(([l,r,t,u])=>(x-Math.max(l,Math.min(r,x)))**2+(z-Math.max(t,Math.min(u,z)))**2<.0484)
+ return activities.every(a=>!a.free||a.free(x,z))&&extraFree(x,z)&&!blocks.some(([l,r,t,u])=>(x-Math.max(l,Math.min(r,x)))**2+(z-Math.max(t,Math.min(u,z)))**2<.0484)
 }
 function move(dt){
  let f=+keys.has('KeyW')-keys.has('KeyS'),s=+keys.has('KeyD')-keys.has('KeyA'),p=cam.position
@@ -149,38 +159,49 @@ function move(dt){
 ray.far=2.45
 function target(){
  cam.updateMatrixWorld();ray.setFromCamera({x:0,y:0},cam)
- return ray.intersectObjects(world.children.filter(o=>o!==city),true)[0]?.object.pick
+ const hit=ray.intersectObjects(world.children.filter(o=>o!==city),true).find(({object})=>{
+  for(let o=object;o;o=o.parent)if(!o.visible)return false
+  return true
+ })
+ return hit?.object.pick
 }
 function area(x,z){return z<4?x<6?'Sala':x<9.5?'Cozinha':'Lavanderia':z<5.2?'Corredor':x<4.5?'Escritório':x<9?'Dormitório':'Banheiro'}
+let previousMenuFrame=false
 function frame(now){
  requestAnimationFrame(frame)
  let realDt=Math.max(0,(now-previous)/1000),dt=Math.min(.06,realDt);previous=now;score()
- if(ending)return
+ if(mode==='menu'&&previousMenuFrame&& !audio)return
+ previousMenuFrame=true
+ if(ending){kitchen.tick(0);laundry.tick(0);return}
+ tickLife(mode==='play'?Math.min(realDt,.25):0,now)
  if(mode==='inspect'){
  if(refreshBackdrop)captureRoom()
  const t=T.MathUtils.clamp((now-openedAt)/230,0,1)
- const pop=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1-.55*(1-t)**3+1.5*t*(1-t)**2
+ const pop=$('reduce').checked?1:1-.55*(1-t)**3+1.5*t*(1-t)**2
  eye.position.z=4.28/Math.min(1,eye.aspect)/zoom/pop
  indoors.value=0;renderer.render(studio,eye);indoors.value=1;return
  }
- if(mode==='play'){if(!seated){updateLook(dt);move(dt)}else resetLook();updateExtra(seated?realDt:dt)}
+ if(mode==='play'){if(!seated&&!focusTask){updateLook(dt);move(dt)}else resetLook();updateExtra(seated?realDt:dt)}
  cam.rotation.set(pitch,yaw,0,'YXZ')
  if(mode==='play'){
  let current=cam.position.x>18?'Elevador':cam.position.x>12?'Hall · 18º andar':area(cam.position.x,cam.position.z)
  if(current!==lastRoom){
  lastRoom=current;$('room').textContent=current;$('room').style.opacity=1;clearTimeout(timer);timer=setTimeout(()=>$('room').style.opacity=0,2300)
  }
- let g=seated?null:target()
- if(g!==selected||g?.userData.action){
- selected=g;$('hint').textContent=seated?'W　·　Levantar':g?actionHint(g):'';$('dot').style.outline=g?'2px solid #ffce73':'none'
+ let g=seated||focusTask?null:target()
+ if(g!==selected||g){
+ selected=g;$('hint').textContent=magazine.hint(seated?'W　·　Levantar':g?thingHint(g):'');$('dot').style.outline=g?'2px solid #ffce73':'none'
  }
- if(seated)$('hint').textContent='W　·　Levantar'
+ $('hint').style.top=g===laundry.key?'75%':'55%'
+ if(seated)$('hint').textContent=magazine.hint('W　·　Levantar')
  }
  birds.forEach((g,i)=>{g.position.x=((now*.0018+i*1.4)%60)-20;g.children.forEach((m,k)=>m.rotation.z=(k?1:-1)*(.25+.38*Math.sin(now*.005+i)))})
  animateRoom(now)
  updateMirror()
  renderer.render(world,cam)
  if(mode==='play'&&seated)drawReading()
+ if(mode==='play'&&focusTask==='tv')drawRemote()
+ if(mode==='play'&&focusTask==='phone')phone.draw(now)
 }
 frame(previous)
 
@@ -195,13 +216,13 @@ function cue(event){
    smooth=.79*smooth+.21*(Math.random()*2-1)
    samples[i]=smooth*.22*Math.sin(i/n*pi)**2
   }
-  let src=audio.createBufferSource();src.buffer=buf;src.connect(gain);src.start(t)
+  let src=audio.createBufferSource();src.buffer=buf;src.connect(effectBus);src.start(t)
  }else{
   for(let i of [0,1]){
    let osc=audio.createOscillator(),env=audio.createGain(),start=t+i*.21
    osc.frequency.value=i?523.25:659.25
    env.gain.setValueAtTime(.0001,start);env.gain.exponentialRampToValueAtTime(.18,start+.028);env.gain.exponentialRampToValueAtTime(.0001,start+1.68)
-   osc.connect(env).connect(gain);osc.start(start);osc.stop(start+1.7)
+   osc.connect(env).connect(effectBus);osc.start(start);osc.stop(start+1.7)
   }
  }
 }

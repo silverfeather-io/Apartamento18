@@ -8,15 +8,80 @@ label{display:flex;justify-content:space-between;align-items:center;width:260px;
 #hud,#detail{text-align:center;pointer-events:none;text-shadow:0 1px 5px #142a25}#dot,#hint,#room,#info,.help{position:absolute;left:50%;transform:translateX(-50%)}#dot{top:50%;width:6px;height:6px;background:white;border-radius:100%;box-shadow:0 0 3px #222;transform:translate(-50%,-50%)}#hint,#room,.help,#detail small,#info{background:#122e29d9;border:1px solid #ffeac033;border-radius:22px;padding:9px 18px;font-size:14px}#hint{top:55%}#hint:empty{display:none}#room{top:4%;transition:opacity 1s}#info{bottom:3%;width:max-content;max-width:90%}h2{font-size:36px;margin:0}.help{bottom:5%;white-space:nowrap}#detail small{display:block;margin:5vh auto;width:max-content;max-width:92%;font-size:11px;letter-spacing:.15em}#info p{margin:6px}#hud.reading #dot,#hud.reading #room,#hud.reading #tips{display:none}#hud.reading #hint{top:4%}
 #ending{align-items:center;background:radial-gradient(ellipse at 50% 0%,#5e7767,#122d2e 85%);gap:3vh;animation:fade 1.1s both}#ending h2{font-size:8vw}#ending i{color:#ffdc9c}#ending p{font:italic 20px Georgia} @keyframes fade{from{opacity:0}to{opacity:1}}
 @media(max-height:500px){#settings{display:flex;gap:26px}#location{display:none}button{padding:9px 22px}}
+
+#intro{position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse,#fffdf4,#f5e8d2);display:grid;place-items:center;color:#304837;transition:opacity .48s}
+#intro img{width:min(61vw,620px);height:55vh;object-fit:contain;opacity:0}
+#intro span{position:absolute;bottom:12vh;font:italic 18px Georgia}
+#intro.ready img{animation:mark 2.5s both}
+@keyframes mark{0%{opacity:0;transform:scale(.97)}22%,100%{opacity:1}60%{filter:drop-shadow(0 0 16px #ffce7885)}}
+#menu{isolation:isolate;padding:5.3vh 5.6vw 2.8vh;justify-content:space-between;background:#213c34;color:#fff4dc}
+#scenes,#scenes:after,#scenes img{position:absolute;inset:0;width:100%;height:100%}
+#scenes{z-index:-1;overflow:hidden}
+#scenes img{object-fit:cover;opacity:0;scale:1;transition:opacity 1.3s,scale 17s ease-out}
+#scenes img.active{opacity:1;scale:1.045;transition:opacity 1.3s,scale 17s ease-out}
+#scenes:after{content:'';background:linear-gradient(#13261f69,transparent 23%,transparent 37%,#10271dcc 100%),radial-gradient(ellipse at 5% 86%,#172b2199,transparent 52%)}
+#brand{font-size:clamp(10px,1vw,14px);text-shadow:0 1px 5px #293526}
+#cover{width:100%}
+#cover h1{font:normal clamp(36px,min(6vw,10.5vh),106px)/1 Georgia;letter-spacing:-.055em;text-shadow:0 2px 12px #1a211a69;margin:0}
+#cover h1 i{display:inline;font:italic 1em Georgia;letter-spacing:-.06em}
+#cover p{font:italic clamp(16px,1.9vw,30px) Georgia;margin:1.6vh 0 2.4vh}
+#menu button{min-width:0;text-align:center;padding:.77em 1.4em;border:1px solid #ffdc997d;background:#17372dde;color:#fff3d8;font-size:clamp(14px,1.35vw,20px)}
+#menu #start,#menu button[aria-pressed=true],#menu button:hover{background:#ffe0a4;color:#17342c;transform:none}
+#menu :focus-visible{outline:3px solid white;outline-offset:4px;box-shadow:0 0 0 6px #1b493c}
+#options{margin-left:.35em}
+#menu nav{display:flex;align-items:center;gap:1vw;border-top:1px solid #ffe1aa78;margin-top:clamp(16px,10vh,140px);padding-top:1.8vh}
+#menu nav button{background:#1833277a;padding:0;width:2em;height:2em}
+#menu #stop{width:auto;padding:0 .9em;font-size:clamp(12px,1.08vw,17px)}
+#caption{margin-left:auto;letter-spacing:.13em;font-size:clamp(10px,1.1vw,16px);text-align:right}
+#dots{display:flex}
+#menu #dots button{width:clamp(20px,3.5vw,55px);background:none;border:none;display:grid;place-items:center}
+#dots button:before{content:'';width:80%;height:5px;border-radius:4px;background:#ffefd16e}
+#dots button[aria-current=true]:before{background:#ffdc97}
+#menu #settings{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,570px);max-height:94vh;overflow:auto;padding:clamp(16px,3vw,36px);border:1px solid #ffe5b546;border-radius:26px;background:#142e27f7;box-shadow:0 20px 90px #071a17aa;margin:0;display:block}
+#settings header,#sections{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:18px}
+#settings h2{font:normal 38px Georgia;margin:0}
+#menu #settings button{font-size:15px;padding:.62em 1em}
+#sections button{flex:1}
+#settings label{width:auto;display:grid;grid-template-columns:1fr 44% 42px;gap:10px;margin:22px 0}
+#settings input{width:100%;margin:0}
+#settings output{text-align:right;color:#ffdb97}
+#keylist{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#menu #keylist button{display:flex;justify-content:space-between;border-radius:10px;gap:4px;font-size:14px;padding:.6em}
+#settings p,#conflict{font-size:14px;margin:12px 0}
+#conflict{color:#ffdc97}
+#settings #location{display:block;position:static;font-size:10px;text-align:left;margin-top:18px}
+@media(max-width:520px){#menu #settings button{padding:.6em}#keylist{grid-template-columns:1fr}#menu nav{gap:4px}#caption{letter-spacing:0}#cover h1{font-size:10vw}}
+@media(max-height:420px){#menu nav{margin-top:4vh}#cover h1{font-size:10vh}}
+.reduced #menu *,.reduced #intro,.reduced #intro img{animation:none!important;transition:none!important;scale:1!important}
+.reduced #intro.ready img{opacity:1}
 </style><body>
-<section id=menu><small id=brand><svg width="33" height="33" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 37L29 10M10 30Q6 6 36 4Q36 18 27 21L21 22L24 24Q18 31 10 30ZM13 26L15 15M19 21L29 17"/></svg>Silver Feather Studios</small>
+<section id="intro" aria-label="Silver Feather Studios"><img src="../referencias/silver-feather-logo.png" alt="Silver Feather Studios"><span role="status">Carregando o apartamento…</span></section>
+<section id=menu inert>
+<div id=scenes aria-hidden=true><img src="sala.jpg" alt=""><img src="cozinha.jpg" alt=""><img src="quarto.jpg" alt=""><img src="escritorio.jpg" alt=""></div>
+<small id=brand>Silver Feather Studios</small>
+<div id=cover>
 <h1>Apartamento <i>18</i></h1>
-<p>Uma manhã sem pressa.<br>Cada objeto guarda uma história.</p>
-<button id=start>Entrar <span>→</span></button>
-<div id=settings><label>Música <input type=range id=volume value=35 aria-label="Volume"></label>
-<label>Sensibilidade <input type=range id=sense min=10 value=36></label></div>
-<small id=location>18º andar　 /　 08h18<br><a style="color:inherit;letter-spacing:.06em;font-size:10px" target="_blank" rel="noopener noreferrer" href="https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db">Mãos · David Fischer</a> · <a style="color:inherit;letter-spacing:0" target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY</a></small></section>
-<div id=hud hidden><div id=dot></div><div id=hint></div><div id=room></div><div class=help id=tips hidden></div></div>
+<p>Uma manhã sem pressa.</p>
+<button id=start>Jogar　 →</button> <button id=options>Opções</button>
+<nav aria-label="Ambientes">
+<button id=prev aria-label="Ambiente anterior">‹</button>
+<div id=dots></div>
+<button id=next aria-label="Próximo ambiente">›</button>
+<small id=caption></small><button id=stop>Pausar</button>
+</nav></div>
+<section id=settings hidden aria-label="Opções">
+<header><h2>Opções</h2><button id=back>‹　Voltar</button></header>
+<div id=sections><button data-page=mix>Áudio</button><button data-page=view>Câmera</button><button data-page=bindings>Teclas</button></div>
+<div id=mix><label>Volume geral<input type=range id=volume value=35><output></output></label><label>Música<input type=range id=music value=100><output></output></label><label>Efeitos<input type=range id=effects value=100><output></output></label></div>
+<div id=view hidden><label>Sensibilidade<input type=range id=sense min=10 value=36><output></output></label><label>Reduzir movimento<input type=checkbox id=reduce></label></div>
+<div id=bindings hidden><div id=keylist></div><div id=conflict role=status></div><button id=resetKeys>Restaurar teclas</button><p>Esc · menu ou liberar o mouse</p></div>
+<small id=location>18º andar　 /　 08h18<br><a style="color:inherit;letter-spacing:.06em;font-size:10px" target="_blank" rel="noopener noreferrer" href="https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db">Mãos · David Fischer</a> · <a style="color:inherit;letter-spacing:0" target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY</a></small></section></section>
+<style>
+#hud.busy #dot,#hud.busy #room,#hud.busy #hint,#hud.busy #tips{display:none}
+#activity,#guide{position:absolute;left:50%;transform:translateX(-50%);background:#102822ed;color:#fff8e1;padding:10px 19px;border-radius:24px;box-shadow:0 4px 16px #13251d22;max-width:95vw;width:max-content;font-size:14px}
+#guide{top:5%;color:#ffda96;letter-spacing:.06em}#activity{bottom:4%}
+#hud:has(#guide:not(:empty)) #room{display:none}#activity:empty,#guide:empty{display:none}#hint{width:max-content;max-width:92vw}#dot.busyRing:after{content:'';position:absolute;inset:-19px;border-radius:50%;background:conic-gradient(#ffe0a0 var(--arc),#183734aa 0);mask:radial-gradient(transparent 54%,black 56%)}
+body.phone #activity{font-size:clamp(12px,1.7vh,16px);bottom:1%;padding:6px 16px}body.phone #guide{display:none}</style><div id=hud hidden><div id=activity></div><div id=guide></div><div id=dot></div><div id=hint></div><div id=room></div><div class=help id=tips hidden></div></div>
 <div id=detail hidden><small>Arraste para girar　 /　 Roda para ampliar　 /　 E para voltar</small><div id=info><h2 id=nameplate></h2><p id=story></p></div></div>
 <section id=ending hidden><small>Silver Feather Studios</small><h2>Até a <i>próxima.</i></h2><p>A cidade já acordou.</p><button onclick="location.reload()">Voltar para casa <span>↻</span></button></section>
-<script src=three.js></script><script src=mundo.js></script><script src=casa.js></script><script src=extensao.js></script><script src=arte.js></script><script src=maos.js></script><script src=leitura.js></script><script src=jogo.js></script><!-- First Person hands rigged © David Fischer, CC BY. https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db | https://creativecommons.org/licenses/by/4.0/ | Malha recortada, espelhada e posada para leitura. --></body></html>
+<script src=three.js></script><script src=mundo.js></script><script src=casa.js></script><script src=extensao.js></script><script src=arte.js></script><script src=maos.js></script><script src=leitura.js></script><script src=atividades.js></script><script src=refeicao.js></script><script src=cozinha.js></script><script src=lavanderia.js></script><script src=aplicativos.js></script><script src=celular.js></script><script src=jogo.js></script><script src=menu.js></script><!-- First Person hands rigged © David Fischer, CC BY. https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db | https://creativecommons.org/licenses/by/4.0/ | Malha recortada, espelhada e posada para leitura. --></body></html>

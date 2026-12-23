@@ -38,7 +38,7 @@ for(let g of items){
  }
  if(!hit){misses.push(g.name);continue}
  let pos=cam.position.clone(),before=g.matrixWorld.clone()
- onkeydown({code:'KeyE'});ok(mode==='inspect'&&pivot.children.length===1,g.name)
+ onkeydown({code:g.name==='Cesto de palha'?'KeyI':'KeyE'});onkeyup({code:'KeyE'});ok(mode==='inspect'&&pivot.children.length===1,g.name)
  onkeydown({code:'KeyW'});ok(!keys.size,'movimento')
  drag=true;onmousemove({movementX:40,movementY:10});ok(pivot.rotation.x!==.29,'giro')
  onwheel({deltaY:-2000});ok(zoom===1.42,'zoom')

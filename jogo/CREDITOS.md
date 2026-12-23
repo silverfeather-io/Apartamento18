@@ -5,3 +5,17 @@ As mãos da leitura usam [First Person hands rigged](https://sketchfab.com/3d-mo
 Adaptação para Apartamento 18 pela Silver Feather Studios. Recortamos a malha do FBX, usamos os pesos do rig na pose de leitura, espelhamos a mão para formar o par, alteramos os materiais e animamos o apoio durante a passagem das folhas. A versão do jogo contém a malha com a pose aplicada em maos.js. O rig editável permanece nos arquivos originais.
 
 Three.js r188 é distribuído sob a licença MIT em THREE-LICENSE.txt.
+
+A mão do controle remoto usa uma segunda pose derivada da mesma malha de David Fischer. A posição dos dedos foi ajustada para o controle. As ilustrações dos quatro canais, o jogo Jardim Suspenso, a simulação da lavadora e os efeitos de cozinha e motor são gerados em código para Apartamento 18.
+
+## Celular
+
+A pose do celular adapta a malha da mão esquerda de David Fischer, sob a mesma licença CC BY 4.0 indicada acima. Modelo do aparelho, interface, ilustrações e tecidos foram criados para Apartamento 18. Dados de BTC/USD fornecidos por [CoinLore](https://www.coinlore.com/cryptocurrency-data-api).
+
+## Refeição e lavagem
+
+As mãos usam a mesma malha de David Fischer sob CC BY 4.0, com novas poses e mangas adaptadas. Utensílios, alimentos, louças e efeitos são procedurais. O áudio da cozinha é sintetizado no navegador.
+
+## Abertura
+
+Marca original Silver Feather Studios fornecida pelo estúdio. As quatro fotografias de ambiente foram capturadas diretamente do jogo, sem interface.
