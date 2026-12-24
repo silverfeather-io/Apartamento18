@@ -55,3 +55,7 @@ Complete linhas horizontais com mosaicos de duas, três e cinco células. A e D 
 ## Projeto
 
 Consulte as [instruções de desenvolvimento](jogo/README.md), o [relatório de testes](jogo/REVISAO.md) e os [créditos](jogo/CREDITOS.md). As mãos usam o modelo de David Fischer sob CC BY. Three.js r188 é distribuído sob [licença MIT](jogo/THREE-LICENSE.txt).
+
+## Documentação completa
+
+Consulte o [índice técnico](docs/README.md) para conhecer a arquitetura, os controles, os estados das atividades, os recursos, as licenças e o processo de publicação.
