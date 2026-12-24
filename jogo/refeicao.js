@@ -9,13 +9,13 @@ function makeDinner(){
   return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new V(...p))),n,r,7,false),c,0,0,0)
  }
  function dish(soup){
-  const H=soup?.093:.043,R=soup?.135:.154
+  const shape=dishProfile(soup,1),H=shape.H/1000,R=shape.R/1000
   let serving,stains
   const body=group(0,0,0,0,()=>{
    const profile=[[0,.003],[.056,.003],[.058,0],[.068,0],[.071,.007],[.071,.011]]
    for(let j=0;j<=24;j++){
-    let u=j/24
-    profile.push([.071+(R-.071)*(soup?Math.sin(u*1.55):u),.011+(H-.011)*(soup?u:u*u*(2-u))])
+    const {x,y}=dishProfile(soup,j/24)
+    profile.push([x/1000,y/1000])
    }
    profile.push([R-.001,H+.003],[R-.004,H+.004])
    for(const [x,y] of profile.slice(6,-2).reverse())profile.push([x-.006,y+.006*(1-y/H)])
@@ -74,47 +74,44 @@ function makeDinner(){
  }
  const dishes=[dish(true),dish(false)]
  const rig=group(0,0,0,0,()=>{})
- const grip=side=>{
-  const hand=hands[side<0?0:1].clone()
-  const skin=hand.children[0]
-  skin.geometry=handGeometry.clone()
-  const p=skin.geometry.attributes.position
-  for(let i=0;i<p.count;i++){
-   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-   const bend=ease(-z,.015,.088)*ease(y,-.245,-.145)
-   p.setXYZ(i,x+bend*(.377-x),y+bend*(-.177-y+.01*Math.sin(x*80)),z+bend*(-.04-z))
-  }
-  skin.geometry.computeVertexNormals()
-  rig.add(hand)
-  hand.scale.setScalar(.51)
-  const old=parent;parent=hand
-  rod([side*.416,-.39,.024],[side*.54,-1.32,.28],.071,0x29594e)
-  parent=old
-  hand.rotation.set(-.91,0,side*.59)
-  return hand
- }
- const left=grip(-1),right=grip(1)
+ const bowlHand=kitchenHand('bowl'),plateHand=kitchenHand('plate')
+ rig.add(bowlHand,plateHand)
  parent=rig
  const tool=group(0,0,0,0,()=>{
   tube([[0,0,0],[.045,.013,0],[.116,.045,0],[.205,.079,0]],.0045,steel)
   ball(.175,.067,0,.083,.009,.016,steel).rotation.z=.37
  })
  parent=tool
+ const right=kitchenHand('tool')
+ right.position.set(.115,.045,0)
+ tool.add(right)
  const spoon=ball(0,0,0,.059,.012,.039,steel)
  const fork=group(0,0,0,0,()=>{
   b(.012,0,0,.021,.005,.026,steel,.002)
   for(let i=0;i<4;i++)rod([.01,0,i*.007-.01],[-.033,.005,i*.007-.01],.0016,steel)
  })
  const bite=group(0,.009,0,0,()=>{
-  ball(0,0,0,.042,.017,.031,0xe98b22)
+  ball(0,0,0,.042,.011,.031,0xe98b22)
   b(-.008,.008,0,.014,.013,.014,0xc5441a,.003)
   ball(.007,.008,0,.017,.008,.009,0x658331)
  })
+ const twist=group(-.009,.007,0,0,()=>{
+  for(let n=0;n<2;n++){
+   const spiral=Array.from({length:25},(_,k)=>[k*.0012-.012,.006*Math.cos(.81*k+n)+.009*n,.005*Math.sin(.81*k+n)+.009*n-.004])
+   tube(spiral,.0037,n?0xf9b339:0xf28b20,32)
+  }
+  ball(.009,.011,.012,.012,.011,.012,0x853819)
+  ball(.002,.02,.004,.012,.005,.008,0x608327)
+ })
  parent=rig
  const sponge=group(0,0,0,0,()=>{
-  b(0,0,0,.088,.034,.055,0xffbd43,.011);b(0,-.016,0,.088,.006,.055,0x51745a,.003)
-  for(let i=0;i<27;i++)ball(.034*Math.sin(i*17),.011*Math.cos(i*11),.027,.004,.003,.002,0xcd862e)
+  b(0,0,0,.105,.034,.066,0xffbd43,.011);b(0,-.016,0,.105,.006,.066,0x51745a,.003)
+  for(let i=0;i<27;i++)ball(.034*Math.sin(i*17),.011*Math.cos(i*11),.033,.004,.003,.002,0xcd862e)
  })
+ const scrub=kitchenHand('sponge'),scrubBowl=kitchenHand('spongeBowl')
+ for(const grip of [scrub,scrubBowl]){
+  grip.position.set(.005,0,.006);sponge.add(grip)
+ }
  parent=world
  rig.visible=false
  const water=group(7.75,0,.5,0,()=>{})
@@ -169,16 +166,17 @@ function makeDinner(){
   task=wash?'louca':'comer';elapsed=0;last=-1
   focusOn(task,...cam.position.toArray(),yaw,pitch,cam.fov)
  }
- function pose(hand,x,y,z,side){
-  const anchor=new V(side*.32,-.13,.049).multiplyScalar(.51).applyQuaternion(hand.quaternion)
-  hand.position.set(x,y,z).sub(anchor)
- }
  function animate(dt){
   if(!task||!dt)return
   elapsed+=dt
   const t=elapsed,wash=task==='louca',s=savedView
   const {body,serving,stains,H,R,soup}=current
-  const f=ease(t,0,.86)*(1-ease(t,4.25,5.2)),lift=ease(t,.42,1.04)*(1-ease(t,4.02,4.65))
+  // O enquadramento da bancada fica estável até os punhos saírem por baixo.
+  // Assim, a posição inicial do jogador não muda a perspectiva dos braços.
+  const lower=3.96,placed=4.34,released=placed+.14,clear=released+.25
+  const f=ease(t,0,.86)*(1-ease(t,clear,5.2))
+  const rise=ease(t,.68,1.07),lowering=ease(t,lower,placed)
+  const lift=rise*(1-lowering)
   cam.position.copy(s.p).lerp(new V(wash?7.75:7.31,wash?1.405:1.58,wash?1.158:1.39),f)
   yaw=s.yaw+Math.atan2(-Math.sin(s.yaw),Math.cos(s.yaw))*f
   pitch=T.MathUtils.lerp(s.pitch,wash?-.548:-.31,f)
@@ -187,16 +185,28 @@ function makeDinner(){
   body.rotation.x=tilt
   if(wash)body.position.set(7.75,.951+.072*lift,.5+.019*lift)
   else body.position.set(7.22+.09*lift,.923+(.419-H)*lift,.56+.362*lift)
-  rig.visible=lift>.001
+  rig.visible=t>.21&&t<clear
   const off=.022*(1-lift)
   rig.position.set(body.position.x,body.position.y-off,body.position.z)
-  pose(left,-R+.004-.34*(1-lift),H-.002,.054,-1)
+  bowlHand.visible=soup;plateHand.visible=!soup
+  const left=soup?bowlHand:plateHand
+  const grip=wash?-.18:.09
+  left.rotation.set(tilt,grip,0,'XYZ')
+  left.position.set(-R*Math.cos(grip),H,R*Math.sin(grip)).applyAxisAngle(new V(1,0,0),tilt)
+  // Aproxima o polegar da borda antes de erguer a louça e só solta ao apoiar.
+  const approach=ease(t,.21,.59)
+  const retreat=ease(t,placed+.05,clear)
+  left.setGrip(ease(t,.52,.68)*(1-ease(t,placed,released)))
+  // Libera os dedos da aba antes de trazer a mão de volta ao corpo.
+  left.position.x-=.46*(1-approach)+.055*ease(t,placed+.05,released+.07)
+  left.position.y+=off+.004*(1-approach)+.026*retreat
+  left.position.z+=.32*(1-approach)**1.5+(wash?.56:.4)*retreat**1.5
   tool.visible=!wash;sponge.visible=wash;spoon.visible=soup;fork.visible=!soup
   if(wash){
-   const a=t*9,x=.039*Math.cos(a)+.012,z=.036*Math.sin(a)+.032
-   sponge.rotation.x=tilt;sponge.rotation.y=.21*Math.sin(a)
-   sponge.position.set(x,.05-z*Math.tan(tilt),z+.024)
-   pose(right,x+.038,sponge.position.y+.019,z+.107,1)
+   scrub.visible=!soup;scrubBowl.visible=soup
+   const a=Math.min(t,lower)*7.5,x=(soup?.024:.034)*Math.cos(a),z=(soup?.021:.027)*Math.sin(a)+.006
+   sponge.rotation.x=tilt+.47*lowering;sponge.rotation.y=.21*Math.sin(a)
+   sponge.position.set(x,(soup?.041:.037)+.095*(1-lift),z).applyAxisAngle(new V(1,0,0),tilt)
    flow(t,body.position.y+.035,tilt)
    stains.scale.setScalar(1-ease(t,1.3,3.6))
    if(t>1&&t<3.6&&Math.floor(t*3)!==last){last=Math.floor(t*3);rustle(1730,.32,.088,'bandpass')}
@@ -204,18 +214,28 @@ function makeDinner(){
    const n=T.MathUtils.clamp((t-.81)/1.64,0,2),u=n%1
    const reach=ease(u,.2,.63)*(1-ease(u,.68,1))
    const dip=Math.sin(Math.PI*ease(u,0,.25))
-   tool.position.set(.041-.041*dip-.043*reach,H+.033-.028*dip+.116*reach,.04+.304*reach)
+   // A ponta desce sob o campo de visão no fim do gesto. A comida
+   // só desaparece quando o talher já está junto à boca.
+   const mouth=ease(reach,.74,1)
+   tool.position.set(.041-.041*dip-.043*reach,H+.033-.028*dip+.116*reach-.053*mouth,.04+.304*reach)
    tool.rotation.y=-.31+.63*reach
-   pose(right,tool.position.x+.119,tool.position.y+.048,tool.position.z+.044-.14*Math.sin(tool.rotation.y),1)
-   bite.children[0].material=mats.get(soup?0xe98b22:0xf9b339)
-   bite.children[1].material=mats.get(soup?0xc5441a:0x853819)
-   bite.visible=u>.15&&u<.64&&n<2
+   tool.rotation.z=.045*Math.sin(u*2*pi)-.09*dip
+   const loaded=u>.15&&u<.655&&n<2
+   bite.visible=loaded&&soup;twist.visible=loaded&&!soup
    serving.scale.setScalar(1-.97*ease(n,.45,1.91));serving.visible=n<1.94
    if(u>.12&&u<.5&&last!==Math.floor(n)*2){last=Math.floor(n)*2;rustle(4300,.18,.14,'bandpass')}
    if(u>.62&&u<.9&&last!==Math.floor(n)*2+1){last=Math.floor(n)*2+1;rustle(soup?920:3200,.29,soup?.11:.055,'bandpass')}
   }
-  right.position.x+=.34*(1-lift)
-  sponge.position.x+=.34*(1-lift);tool.position.x+=.34*(1-lift)
+  const withdraw=1-rise
+  const held=wash?sponge:tool
+  // A direita sai primeiro, em arco curto sobre a borda, sem abrir os braços.
+  const back=ease(t,4.03,4.62)
+  const arc=ease(t,lower,4.16)*(1-ease(t,4.22,4.39))
+  held.position.x+=.46*withdraw+.26*(1-approach)+(wash?.15:.085)*back
+  held.position.z+=.18*withdraw+(wash?.58:.44)*back
+  held.position.y+=.055*withdraw+(wash?-.034:.015)*back+(wash&&soup?.064:.028)*arc
+  // A esponja passa sobre a borda antes de baixar até o fundo da louça.
+  if(wash)held.position.y+=(soup?.11:.053)*Math.sin(Math.min(1,withdraw*1.5)*pi)
   if(t>=5.2){
    rig.visible=water.visible=false;body.rotation.x=0;body.position.set(7.75,.951,.5)
    stains.visible=!wash;stains.scale.setScalar(1);body.visible=!wash

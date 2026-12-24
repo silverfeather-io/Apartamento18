@@ -1,6 +1,6 @@
 # Apartamento 18
 
-Um jogo de exploração em primeira pessoa da Silver Feather Studios. Passe a manhã no 18º andar, escolha um canal de TV, jogue no computador ou prepare o almoço enquanto a roupa lava.
+Um jogo de exploração em primeira pessoa da Silver Feather Studios. Passe um dia no 18º andar, escolha um canal de TV, jogue no computador ou prepare o almoço enquanto a roupa lava.
 
 ![Menu Revista](jogo/abertura.jpg)
 
@@ -11,6 +11,12 @@ Abra [Apartamento 18.html](Apartamento%2018.html) no Chrome ou Edge para PC com 
 Depois da marca Silver Feather, use **Jogar** para entrar ou **Opções** para configurar o jogo. As setas laterais do teclado, os botões e os indicadores trocam a foto. **Pausar** congela a sequência. O menu também aceita Tab, Enter e Espaço.
 
 Em **Áudio**, ajuste o volume geral, a música e os efeitos. Em **Câmera**, configure a sensibilidade e o movimento reduzido da interface. Em **Teclas**, selecione uma ação e pressione a nova tecla. Esc cancela a troca ou volta das opções. Teclas repetidas são recusadas. **Restaurar teclas** recupera o padrão. As escolhas ficam neste navegador quando o armazenamento local está disponível.
+
+### Luz e horário
+
+A sessão começa às 07h. Um dia inteiro dura 15 minutos de jogo ativo. Durante a exploração, pressione **T** para levantar o pulso esquerdo e **T** novamente para baixá-lo. O relógio usa o formato de 24 horas. Para mudar o atalho, abra **Options → Keys → Check watch** ou **Opções → Teclas → Ver horas**.
+
+O tempo avança durante as atividades. O menu, a inspeção de objetos e a aba oculta pausam o ciclo. A troca de idioma reinicia a sessão às 07h.
 
 ### Controles padrão
 

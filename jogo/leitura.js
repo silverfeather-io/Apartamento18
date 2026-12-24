@@ -4,7 +4,14 @@ const reading=new T.Scene(),readingCam=new T.PerspectiveCamera(48,1,.01,12)
 reading.add(new T.HemisphereLight(0xfff2dc,0xdbb79a,1.8))
 const pageLight=new T.DirectionalLight(0xffead4,2.12)
 pageLight.position.set(-3,5,3);reading.add(pageLight)
-const chapters=[
+const englishChapters=[ ['The window','The first day','I arrived before the furniture.\nIn the empty room, the sun\ndrew a window on the floor.\n\nI sat right in the middle\nof the light. For a few minutes,\nthe whole house fit inside me.'],
+ ['The flight','The neighbors','At eight eighteen, six birds\nfly by. The last one always\nfalls a little behind.\n\nToday it came in first.\nI missed my morning coffee\ntrying to figure out why.'],
+ ['The mountains','After the rain','There were mountains behind\nthe buildings. It took me a month\nto discover them.\n\nAll it took was a rainy morning\nand a sliver of blue sky.'],
+ ['The balcony','The note','A neighbor gave me a sprig\nof basil. She said it rooted\neasily in water.\n\nThere was a note with it.\n"When it grows, call me\nfor lunch."'],
+ ['The city','Before leaving','Down below, people cross\nthe street in waves.\nA bicycle draws an S.\n\nI put the book away. Soon\nI too will be a little spot\nof color in that landscape.']
+]
+
+const chapters=idioma.lang==='en'?englishChapters:[
  ['A janela','O primeiro dia','Eu cheguei antes dos móveis.\nNa sala vazia, o sol desenhava\numa janela no chão.\n\nSentei ali, bem no meio\nda luz. Por alguns minutos,\na casa inteira coube em mim.'],
  ['O voo','Os vizinhos','Às oito e dezoito passam\nseis pássaros. O último\nsempre vem um pouco atrás.\n\nHoje ele chegou na frente.\nPerdi a hora do café\ntentando descobrir por quê.'],
  ['A serra','Depois da chuva','Havia montanhas atrás\ndos prédios. Levei um mês\npara descobrir.\n\nEra preciso uma manhã\nde chuva e uma fresta\nde céu azul.'],

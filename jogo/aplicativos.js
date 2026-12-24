@@ -95,7 +95,7 @@ function phoneApps(){
  const names=['Mural','Calculadora','Bitcoin','Mesa']
  const stories=[['Lia','08:24','Sol na varanda. Café passado.',24],['Bento','08:02','A serra apareceu depois da chuva.',31],['Nina','07:46','Hoje tem feira na praça.',18],['Caio','07:12','Primeira luz na enseada.',42]]
  const dishes=[['Bowl da casa',2800],['Massa fresca',3200],['Salada da horta',1900],['Sopa de abóbora',2200]]
- const money=v=>(v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+ const money=v=>(v/100).toLocaleString(idioma.locale(),{style:'currency',currency:'BRL'})
  let app='',buttons=[],scroll=0,page='lista',last='',dirty=true
  const rect=(x,y,w,h,r,c)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill()}
  function txt(str,x,y,size=25,c=ink,align='left',bold=500,font='Segoe UI',width=400){
@@ -208,7 +208,7 @@ function phoneApps(){
   chat.history.forEach((message,i)=>{
    g.font='500 24px "Segoe UI", sans-serif'
    const lines=['']
-   for(const word of message.split(' ')){
+   for(const word of tr(message).split(' ')){
     const line=(lines.at(-1)+' '+word).trim()
     if(g.measureText(line).width>327)lines.push(word)
     else lines[lines.length-1]=line
@@ -258,7 +258,7 @@ function phoneApps(){
   const q=quote,stale=q.stale()
   rect(20,167,400,369,34,ink);circle(77,226,32,'#ed9b2b');center('₿',77,225,43,cream)
   txt('BTC / USD',126,225,31,cream,'left',700)
-  txt(q.price!==null?q.price.toLocaleString('pt-BR',{style:'currency',currency:'USD'}):'—',46,323,53,cream,'left',600,'Segoe UI',350)
+  txt(q.price!==null?q.price.toLocaleString(idioma.locale(),{style:'currency',currency:'USD'}):'—',46,323,53,cream,'left',600,'Segoe UI',350)
   const data=q.history
   if(data.length>1){
    const lo=Math.min(...data),hi=Math.max(...data)
@@ -267,11 +267,11 @@ function phoneApps(){
    txt('Leituras desta sessão',47,503,21,'#d6ecbd')
   }else{
    txt(q.price===null?(q.busy?'Consultando…':'Cotação indisponível'):'Última consulta',46,414,26,'#f1daaf')
-   if(q.price!==null)txt(new Date(q.when).toLocaleTimeString('pt-BR'),46,466,37,cream)
+   if(q.price!==null)txt(new Date(q.when).toLocaleTimeString(idioma.locale()),46,466,37,cream)
   }
   txt(stale?'Desatualizado':!navigator.onLine?'Sem conexão':q.status,28,584,28,stale||q.failed?clay:leaf,'left',700)
   txt('Fonte  ·  CoinLore',28,631,24)
-  txt(q.when?'Consulta  ·  '+new Date(q.when).toLocaleString('pt-BR'):'Nenhuma leitura recebida',28,677,23,ink,'left',500,'Segoe UI',385)
+  txt(q.when?'Consulta  ·  '+new Date(q.when).toLocaleString(idioma.locale()):'Nenhuma leitura recebida',28,677,23,ink,'left',500,'Segoe UI',385)
   button('refresh',q.busy?'Consultando…':'Atualizar',25,727,390,70,()=>quote.refresh(true),clay)
  }
  function mesa(){
@@ -302,8 +302,7 @@ function phoneApps(){
   }
  }
  function paint(){
-  const now=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
-  const state=[now,quote.busy,quote.status,quote.when,quote.stale(),navigator.onLine].join('|')
+  const state=[quote.busy,quote.status,quote.when,quote.stale(),navigator.onLine].join('|')
   if(!dirty&&state===last)return
   dirty=false;last=state;buttons=[]
   g.save();g.scale(2,2);rect(0,0,440,880,0,cream)
@@ -319,7 +318,7 @@ function phoneApps(){
    hit('bar',100,819,240,61,home)
   }
   if(chat.banner)notice()
-  txt(now,44,36,23,ink,'left',700)
+  txt('SF',44,36,23,ink,'left',700)
   for(let i=0;i<4;i++)rect(313+9*i,44-i*5,6,5+i*5,2,ink)
   rect(361,28,40,20,5,ink);rect(365,32,32,12,2,cream);rect(367,34,23,8,1,leaf);rect(402,34,4,8,2,ink)
   rect(150,848,140,7,4,leaf);g.restore();screen.map.needsUpdate=true

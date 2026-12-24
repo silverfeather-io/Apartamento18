@@ -55,7 +55,8 @@ const sun=new T.DirectionalLight(0xffeccb,1.87)
 sun.position.set(1,8,-8);sun.target.position.set(6,0,5);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:.1,far:33})
 sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.009;sun.shadow.bias=-.00015
-world.add(sun,sun.target,new T.HemisphereLight(0xfffaf1,0xffe5d2,1.83))
+const hemisphere=new T.HemisphereLight(0xfffaf1,0xffe5d2,1.83)
+world.add(sun,sun.target,hemisphere)
 const fill=new T.DirectionalLight(0xdaeeff,.72);fill.position.set(5,3,6);world.add(fill)
 const wood=print(1536,1152,g=>{
  for(let j=0;j<48;j++)for(let i=-1;i<8;i++){

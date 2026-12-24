@@ -5,7 +5,7 @@ let examined=null,refreshBackdrop=false,openedAt=0
 function captureRoom(){
  // Preserve a perspectiva da exploração sem duplicar o objeto no fundo.
  examined.visible=false
- try{renderer.render(world,cam)}finally{examined.visible=true}
+ try{ciclo.render()}finally{examined.visible=true}
  backdrop.width=Math.ceil(innerWidth/3);backdrop.height=Math.ceil(innerHeight/3)
  ctx.filter='blur(4px)'
  ctx.drawImage(canvas,-12,-12,backdrop.width+24,backdrop.height+24)
@@ -70,7 +70,8 @@ function updateLook(dt){
 }
 function setMode(m){
  resetLook()
- if(m!=='play')cancelHold()
+ if(m!=='play'){cancelHold();relogio.lower()}
+ ciclo.running(m==='play')
  mode=m;magazine.schedule();keys.clear();drag=false
  $('menu').hidden=m!=='menu';$('hud').hidden=m!=='play';$('detail').hidden=m!=='inspect'
  canvas.style.cursor=m==='menu'||focusTask==='phone'?'default':m==='inspect'?'grab':'none'
@@ -78,8 +79,8 @@ function setMode(m){
 function lock(){try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}
 $('start').onclick=()=>{
  if(mode!=='menu'||!$('settings').hidden||!magazine.ready)return
- sound();if(focusTask!=='phone')lock();setMode('play');$('start').textContent='Continuar　→'
- $('tips').textContent=magazine.hint('WASD · andar　 Mouse · olhar　 E · interagir　 Shift · correr　 Esc · menu')
+ sound();if(focusTask!=='phone')lock();setMode('play');$('start').textContent=tr('Continuar　→')
+ $('tips').textContent=magazine.hint('WASD · andar　 Mouse · olhar　 E · interagir　 T · relógio　 Shift · correr　 Esc · menu')
  let shown=window.tutorialShown;try{shown ||= sessionStorage.getItem('ap18-intro')}catch{}
  if(!shown){
    try{sessionStorage.setItem('ap18-intro','1')}catch{}
@@ -93,7 +94,7 @@ function pause(){
 document.onpointerlockchange=()=>{
  resetLook()
  locked=document.pointerLockElement===canvas
- if(locked&&$("tips").textContent.startsWith("Clique"))$("tips").hidden=true
+ if(locked&&$("tips").textContent===tr("Clique para retomar o controle do mouse"))$("tips").hidden=true
  if(!locked&&mode==='play'&&focusTask!=='phone')pause()
 }
 onblur=()=>{keys.clear();drag=false;if(mode==='play')pause()}
@@ -103,7 +104,7 @@ function inspect(g){
  setMode('inspect')
  examined=g;refreshBackdrop=true
  if(document.pointerLockElement===canvas)document.exitPointerLock()
- $('nameplate').textContent=g.name;$('story').textContent=g.userData.text
+ $('nameplate').textContent=tr(g.name);$('story').textContent=tr(g.userData.text)
  let copy=g.clone(),bounds=new T.Box3().setFromObject(copy),size=bounds.getSize(new V()).length()
  copy.position.sub(bounds.getCenter(new V()))
  pivot.clear();pivot.add(copy);pivot.scale.setScalar(2/size);pivot.rotation.set(bounds.max.y-bounds.min.y<size*.38?.97:.25,-.29,0);if(g===phone.tablePhone){copy.rotation.y=0;pivot.rotation.set(1.48,-.015,-.12)}zoom=1
@@ -112,13 +113,17 @@ function closeItem(restoreMouse){
  examined=null;pivot.clear();setMode('play');selected=null;$('hint').textContent=''
  $('dot').style.outline='none'
  if(restoreMouse&&!document.pointerLockElement){
-  $('tips').hidden=false;$('tips').textContent='Clique para retomar o controle do mouse'
+  $('tips').hidden=false;$('tips').textContent=tr('Clique para retomar o controle do mouse')
   lock()
  }
 }
 onkeydown=event=>{
  if(mode==='menu'){magazine.key(event);return}
  const e={code:magazine.logical(event.code),repeat:event.repeat,isTrusted:event.isTrusted}
+ if(mode==='play'&&!focusTask&&!seated){
+  if(e.code==='KeyT'){if(!e.repeat)relogio.toggle();return}
+  if(relogio.raised&&(e.code==='KeyE'||e.code==='KeyI')){if(!e.repeat)relogio.toggle();return}
+ }
  if(mode==='play'&&activityKey(e))return
  if(e.repeat)return
  if(e.code==='Escape'){if(mode==='play')pause();return}
@@ -173,6 +178,7 @@ function frame(now){
  if(mode==='menu'&&previousMenuFrame&& !audio)return
  previousMenuFrame=true
  if(ending){kitchen.tick(0);laundry.tick(0);return}
+ ciclo.update()
  tickLife(mode==='play'?Math.min(realDt,.25):0,now)
  if(mode==='inspect'){
  if(refreshBackdrop)captureRoom()
@@ -186,19 +192,20 @@ function frame(now){
  if(mode==='play'){
  let current=cam.position.x>18?'Elevador':cam.position.x>12?'Hall · 18º andar':area(cam.position.x,cam.position.z)
  if(current!==lastRoom){
- lastRoom=current;$('room').textContent=current;$('room').style.opacity=1;clearTimeout(timer);timer=setTimeout(()=>$('room').style.opacity=0,2300)
+ lastRoom=current;$('room').textContent=tr(current);$('room').style.opacity=1;clearTimeout(timer);timer=setTimeout(()=>$('room').style.opacity=0,2300)
  }
- let g=seated||focusTask?null:target()
+ let g=seated||focusTask||relogio.raised?null:target()
  if(g!==selected||g){
  selected=g;$('hint').textContent=magazine.hint(seated?'W　·　Levantar':g?thingHint(g):'');$('dot').style.outline=g?'2px solid #ffce73':'none'
  }
- $('hint').style.top=g===laundry.key?'75%':'55%'
+ $('hint').style.top=seated?'4%':g===laundry.key?'75%':'55%'
  if(seated)$('hint').textContent=magazine.hint('W　·　Levantar')
  }
  birds.forEach((g,i)=>{g.position.x=((now*.0018+i*1.4)%60)-20;g.children.forEach((m,k)=>m.rotation.z=(k?1:-1)*(.25+.38*Math.sin(now*.005+i)))})
  animateRoom(now)
  updateMirror()
- renderer.render(world,cam)
+ ciclo.render()
+ if(mode==='play'&&!seated&&!focusTask)relogio.draw(realDt,now)
  if(mode==='play'&&seated)drawReading()
  if(mode==='play'&&focusTask==='tv')drawRemote()
  if(mode==='play'&&focusTask==='phone')phone.draw(now)

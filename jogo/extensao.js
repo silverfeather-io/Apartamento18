@@ -54,6 +54,7 @@ function updateExtra(dt){
  }
 }
 function sitDown(){
+ relogio.lower()
  seatReturn={position:cam.position.clone(),yaw,pitch};seated=true;$('hud').classList.add('reading');readingTime=0
  cam.position.set(1.13,1.12,2.58);yaw=-pi/2;pitch=-.12;keys.clear();resetLook()
 }

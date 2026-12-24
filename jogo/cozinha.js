@@ -50,7 +50,6 @@ function culinary(){
     for(let i=0;i<4;i++)ball(-.237+i*.075,.103,-.03,.125,.116,.127,i%2?red:gold)
     for(let j=0;j<3;j++){let x=.071+j*.096;cy(x,.094,0,.046,.234,0xe4772d,.52).rotation.x=pi/2;ball(x,.108,.121,.069,.077,.074,sage)}
    }
-   panel(0,.063,-.182,.241,.094,sign(labelText,122)).rotation.y=pi
   })
   choices.push(interactable(labelText,tray))
  }

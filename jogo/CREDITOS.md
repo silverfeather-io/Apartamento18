@@ -14,8 +14,12 @@ A pose do celular adapta a malha da mão esquerda de David Fischer, sob a mesma 
 
 ## Refeição e lavagem
 
-As mãos usam a mesma malha de David Fischer sob CC BY 4.0, com novas poses e mangas adaptadas. Utensílios, alimentos, louças e efeitos são procedurais. O áudio da cozinha é sintetizado no navegador.
+As mãos da cozinha usam malhas procedurais próprias. As poses acomodam a tigela, o prato raso, os talheres e a esponja, com inclinações específicas para lavar cada peça. Utensílios, alimentos, louças e efeitos são procedurais. O áudio da cozinha é sintetizado no navegador.
 
 ## Abertura
 
 Marca original Silver Feather Studios fornecida pelo estúdio. As quatro fotografias de ambiente foram capturadas diretamente do jogo, sem interface.
+
+## Relógio e ciclo de luz
+
+A consulta de horas adapta a malha da mão de David Fischer, sob a mesma licença CC BY 4.0. O pulso foi espelhado e ajustado para a pose de consulta. O modelo Alvorada foi criado no Blender para o jogo. A pulseira, o mostrador, o céu, a lua e as estrelas usam texturas geradas em código.

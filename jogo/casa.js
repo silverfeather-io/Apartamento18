@@ -300,10 +300,10 @@ function batch(root){
 batch(world)
 
 // Luz indireta e recorte solar, calculados em coordenadas do apartamento.
-const indoors={value:1}
+const indoors={value:1},windowRay={value:new T.Vector2()},shaft={value:new V()},lamps={value:0}
 for(const mat of mats.values())if(mat.isMeshStandardMaterial){
  mat.onBeforeCompile=shader=>{
- shader.uniforms.indoors=indoors
+ Object.assign(shader.uniforms,{indoors,windowRay,shaft,lamps})
  shader.vertexShader='varying vec3 housePos;\n'+shader.vertexShader.replace('#include <project_vertex>',`
  vec4 hp=vec4(transformed,1.);
  #ifdef USE_INSTANCING
@@ -311,11 +311,18 @@ for(const mat of mats.values())if(mat.isMeshStandardMaterial){
  #endif
  housePos=(modelMatrix*hp).xyz;
  #include <project_vertex>`)
- shader.fragmentShader='varying vec3 housePos;uniform float indoors;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ shader.fragmentShader=`varying vec3 housePos;
+ uniform float indoors,lamps;
+ uniform vec2 windowRay;
+ uniform vec3 shaft;
+ float pool(vec3 delta,float falloff){
+  return 1./(1.+dot(delta,delta)*falloff);
+ }
+ `+shader.fragmentShader.replace('#include <opaque_fragment>',`
  if(indoors>.5 && housePos.z>-.11){
  vec3 p=housePos;
- float windowX=p.x-p.z*.38;
- float windowY=p.y+p.z*.61;
+ float windowX=p.x+p.z*windowRay.x;
+ float windowY=p.y+p.z*windowRay.y;
  float sunlight=smoothstep(.56,.69,windowX)*(1.-smoothstep(5.32,5.48,windowX))*smoothstep(.36,.48,windowY)*(1.-smoothstep(2.44,2.58,windowY));
  sunlight*=smoothstep(.005,.075,min(abs(windowX-2.2),abs(windowX-3.8)));
  float sky=1.-smoothstep(.0,4.,p.z);
@@ -324,7 +331,8 @@ for(const mat of mats.values())if(mat.isMeshStandardMaterial){
  float wash=smoothstep(5.1,6.2,p.z)*(1.-smoothstep(8.1,9.,p.z));
  shade+=wash*(.25+.19*sin(p.x*2.));
  float morning=smoothstep(6.,6.4,windowX)*(1.-smoothstep(11.4,12.,windowX))*smoothstep(1.14,1.28,windowY)*(1.-smoothstep(2.44,2.62,windowY));
- sunlight+=morning*.84;
+ morning*=smoothstep(.0,.06,abs(windowX-9.5)-.19);
+ sunlight=(sunlight+morning*.84)*(1.-smoothstep(3.75,4.1,p.z));
  float wallEdge=abs(p.z-4.6);
  shade*=1.-.17*exp(-8.*abs(wallEdge-.54))*(1.-smoothstep(11.,12.,p.x));
  if(p.x>12.)shade=.73+.32*exp(-2.*abs(p.z-4.6))+.12*cos((p.x-13.)*3.);
@@ -332,7 +340,23 @@ for(const mat of mats.values())if(mat.isMeshStandardMaterial){
  shade+=.022*(grit-.5);
  shade*=.74+.26*smoothstep(.0,.51,edge);
  shade*=1.-.24*smoothstep(2.36,2.81,p.y);
- outgoingLight*=vec3(.95,.99,1.04)*shade+sunlight*vec3(.78,.57,.31);
+ outgoingLight*=vec3(.95,.99,1.04)*shade;
+ float facing=.45+.55*max(0.,dot(normal,normalize(mat3(viewMatrix)*vec3(windowRay,-1.))));
+ outgoingLight+=diffuseColor.rgb*sunlight*shaft*(.55+facing*.53);
+ if(lamps>.001){
+  // É possível manter pontos de luz por ambiente sem dezenas de luzes por malha.
+  float warmth=.0;
+  if(p.z<4.){
+   warmth=2.4*pool(p-vec3(5.14,1.16,3.54),4.)+1.45*pool(p-vec3(7.69,2.16,1.53),1.3);
+   warmth+=.62*pool(p-vec3(10.84,2.35,2.3),.87);
+  }else if(p.z>5.2 && p.x<12.){
+   warmth=2.1*pool(p-vec3(7.81,1.03,8.58),4.)+2.2*pool(p-vec3(3.13,1.22,8.5),4.);
+   warmth+=1.55*pool(p-vec3(6.33,2.15,6.6),.98)+1.5*pool(p-vec3(2.22,2.16,7.11),1.1);
+   warmth+=1.3*pool(p-vec3(9.94,1.81,8.7),.78);
+  }else warmth=.54+.19*cos((p.x-1.5)*1.43);
+  outgoingLight+=diffuseColor.rgb*lamps*warmth*vec3(1.,.51,.215);
+ }
+
  }
  #include <opaque_fragment>`)
  }

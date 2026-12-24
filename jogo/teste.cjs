@@ -1,6 +1,7 @@
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path')
 const dir=fs.mkdtempSync(path.join(require('os').tmpdir(),'ap18-'))
-const chrome=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--enable-unsafe-swiftshader','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'--window-size=1080,700','about:blank'],{windowsHide:true})
+const executable=process.env.CHROME_PATH||({darwin:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',win32:'C:/Program Files/Google/Chrome/Application/chrome.exe'}[process.platform]||'google-chrome')
+const chrome=spawn(executable,['--headless=new','--enable-unsafe-swiftshader','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'--window-size=1080,700','about:blank'],{windowsHide:true})
 const sleep=t=>new Promise(r=>setTimeout(r,t))
 async function run(){
  let port
@@ -14,6 +15,10 @@ async function run(){
  await send('Runtime.enable');await send('Page.enable')
  if(process.argv.includes('--fotos'))await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false})
  await send('Page.navigate',{url:require('url').pathToFileURL(path.resolve('../Apartamento 18.html')).href})
+ if(process.argv.includes('--ciclo')){
+  await require('./teste-ciclo.cjs')({js,send,sleep})
+  await send('Browser.close');ws.close();return
+ }
  if(process.argv.includes('--menu')){
   await require('./teste-menu.cjs')({js,send,sleep,snap})
   await send('Browser.close');ws.close();return

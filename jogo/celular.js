@@ -66,7 +66,7 @@ function makePhone(){
  const still=liveTexture(880,1760);still.g.drawImage(apps.screen.g.canvas,0,0)
  const tableModel=original.clone();tableModel.getObjectByName('Tela').material=still.mat
  tableModel.rotation.x=-pi/2
- const tablePhone=item('Celular','08:18 · “Cheguei bem. Daqui também dá pra ver a sua janela.”',2.51,.498,2.27,()=>parent.add(tableModel),-.32)
+ const tablePhone=item('Celular','“Cheguei bem. Daqui também dá pra ver a sua janela.”',2.51,.498,2.27,()=>parent.add(tableModel),-.32)
  const sensor=interactable('Vaso sanitário',toilet)
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(34,1,.01,3)
  const wrist=new T.Group();scene.add(wrist);wrist.add(original)
@@ -156,7 +156,7 @@ function makePhone(){
   if(direction<0&&progress===0){
    direction=0;unfocus();document.body.classList.remove('phone')
    renderer.domElement.style.cursor='none'
-   if(clicked&&!document.pointerLockElement){$('tips').textContent='Clique para retomar o controle do mouse';$('tips').hidden=false}
+   if(clicked&&!document.pointerLockElement){$('tips').textContent=tr('Clique para retomar o controle do mouse');$('tips').hidden=false}
    return
   }
   const t=progress*progress*(3-2*progress)

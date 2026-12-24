@@ -6,6 +6,7 @@ let focusTask='',savedView,holdAt=null,roomTime=0,message='',messageUntil=0
 const activities=[]
 function noteHUD(text,duration=3){message=text;messageUntil=roomTime+duration}
 function focusOn(task,x,y,z,angle,tilt,fov){
+ relogio.lower()
  savedView={p:cam.position.clone(),yaw,pitch,fov:cam.fov}
  keys.clear();resetLook();focusTask=task;cam.position.set(x,y,z);yaw=angle;pitch=tilt;cam.fov=fov;cam.updateProjectionMatrix()
  $('hud').classList.add('busy');$('tips').hidden=true;selected=null;$('hint').textContent=''
@@ -254,7 +255,7 @@ function drawGarden(){
  for(let s of [-1,1])for(let j=0;j<8;j++){
   g.beginPath();g.ellipse(480+s*(427-10*j),532-j*12,22,83,s*(.5+j*.08),0,pi*2);g.fillStyle=j%2?'#4d9583':'#317561';g.fill()
  }
- label(g,'Jardim',53,139,71,'#ffe0aa','Georgia');label(g,'Suspenso',56,200,53,'#ffefce','Georgia')
+ label(g,idioma.lang==='en'?'Hanging':'Jardim',53,139,71,'#ffe0aa','Georgia');label(g,idioma.lang==='en'?'Garden':'Suspenso',56,200,53,'#ffefce','Georgia')
  label(g,'P O N T O S',62,297,19,'#a6d5b5');label(g,String(points).padStart(5,'0'),58,364,59)
  label(g,'P R Ó X I M A',666,118,20,'#a6d5b5')
  for(const [x,y] of forms[nextSeed])tile(719+x*23,163+y*23,nextSeed)

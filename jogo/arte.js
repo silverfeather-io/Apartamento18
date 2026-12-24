@@ -1,13 +1,12 @@
 'use strict'
 // Horizonte pintado em camadas e edifícios tridimensionais com fachadas próprias.
 const landscape=print(3072,1024,g=>{
- const sky=g.createLinearGradient(0,0,0,650)
- sky.addColorStop(0,'#468bb4');sky.addColorStop(.52,'#92cde1');sky.addColorStop(.85,'#ffebcb');sky.addColorStop(1,'#f9d4b2')
- g.fillStyle=sky;g.fillRect(0,0,3072,1024)
+ // R = camada da serra, G = véu fino de nuvens.
+ g.fillStyle='#000';g.fillRect(0,0,3072,1024)
  for(let i=0;i<90;i++){
   let x=rand()*3072,y=190+rand()*295,w=rand()*190+26
   for(let j=0;j<9;j++){
-   g.fillStyle='rgba(255,249,227,'+(.065+rand()*.18)+')'
+   g.fillStyle='rgba(0,255,0,'+(.065+rand()*.18)+')'
    g.beginPath();g.ellipse(x+j*w*.13,y-rand()*w*.06,w*(.06+rand()*.38),w*(.01+rand()*.082),-.05,0,pi*2);g.fill()
   }
  }
@@ -17,11 +16,13 @@ const landscape=print(3072,1024,g=>{
    let h=510+k*36+Math.sin(x/111+k*4)*39+Math.cos(x/47+k*7)*16+6*Math.sin(x/13)+rand()*4
    g.lineTo(x,h)
   }
-  g.lineTo(3072,1024);g.fillStyle=['#d0c6bf','#a5b3bd','#859faf','#6d8da2'][k];g.fill()
+  g.lineTo(3072,1024);g.fillStyle=['#400000','#800000','#c00000','#ff0000'][k];g.fill()
  }
 })
-const skyWall=panel(0,7,-152,590,196,new T.MeshBasicMaterial({map:landscape.map,fog:false}))
-skyWall.raycast=()=>{}
+landscape.map.colorSpace=T.NoColorSpace
+const skyWall=new T.Mesh(new T.SphereGeometry(1,40,20))
+skyWall.raycast=()=>{};skyWall.frustumCulled=false;skyWall.renderOrder=999
+city.add(skyWall)
 const facades=['#f6e0bf','#91a5b4','#e5a079','#eadbc8','#97b1b0','#eec297'].map((color,k)=>{
  let wall=print(384,1536,g=>{
   g.fillStyle=color;g.fillRect(0,0,384,1536)
@@ -46,7 +47,7 @@ parent=city
 for(let row=0;row<6;row++)for(let i=-9;i<=9;i++){
  let x=i*16+rand()*5,z=-22-row*18-rand()*5
  let y=row===0?-6-rand()*16:row===1?-9+rand()*15:-11+rand()*22
- if(Math.abs(x)<14&&row>0)y-=8
+ if(row>0)y-=8*(1-T.MathUtils.smoothstep(Math.abs(x-3)/-z,.25,.83))
  let w=9+rand()*5,h=56+y,k=Math.floor(rand()*facades.length)
  b(x,y-h/2,z,w,h,10,facades[k])
  b(x,y,z,w+.34,.46,10.3,iv);b(x+1,y+1,z,4,2,4,metal)

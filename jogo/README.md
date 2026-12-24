@@ -8,7 +8,7 @@ Abra **Apartamento 18.html** no Chrome ou Edge com WebGL 2. O arquivo contém to
 
 ## Exploração
 
-Clique em Entrar. Caminhe com WASD, corra com Shift e olhe com o mouse. Esc pausa durante a exploração. No menu, ajuste a sensibilidade e o volume. O valor zero silencia também os efeitos. O tutorial aparece por cinco segundos na primeira entrada da aba.
+Clique em **Play** ou **Jogar**. Caminhe com WASD, corra com Shift e olhe com o mouse. Esc pausa durante a exploração. No menu, ajuste a sensibilidade e o volume. O valor zero silencia também os efeitos. O tutorial aparece por cinco segundos na primeira entrada da aba.
 
 - Aproxime-se de um objeto até o nome aparecer na mira. E abre a inspeção, arrastar gira e a roda ajusta a distância. Só E fecha. Se o navegador soltar o mouse, clique na cena para recapturá-lo ou arraste para olhar.
 - Mire o assento ou o encosto do sofá e aperte E. As almofadas têm inspeção própria. O livro tem cinco cenas ilustradas, em ciclo. A folha começa a passar a cada dez segundos. W levanta e restaura a posição anterior.
@@ -17,13 +17,21 @@ Clique em Entrar. Caminhe com WASD, corra com Shift e olhe com o mouse. Esc paus
 
 ![Leitura](leitura.jpg)
 
+## Relógio e iluminação
+
+Durante a exploração, **T** levanta ou baixa o pulso esquerdo. A ação aceita remapeamento. O tempo começa às 07h e avança um minuto a cada 625 milissegundos de jogo ativo. Pausar, ocultar a aba ou inspecionar objetos suspende a contagem. As atividades deixam o tempo correr.
+
+- `ciclo.js` sincroniza o céu, a cidade, a direção da luz, a neblina, o brilho e as sombras. O recorte da janela e a luz das luminárias ficam em `casa.js`.
+- `relogio.js` monta o modelo, posiciona a mão e desenha a hora no mostrador. `alvorada.js` já contém a geometria necessária para jogar sem rede. Para atualizar a malha após uma nova exportação do Blender com a mesma estrutura, execute `node preparar-relogio.cjs caminho/Alvorada.glb` antes de gerar o HTML.
+- `node teste.cjs --ciclo` simula o tempo no Chrome e verifica o mostrador, pausas, iluminação, leitura, idiomas e migração de atalhos em um perfil temporário.
+
 ## Atividades
 
 Veja os [controles completos](../README.md). atividades.js faz a seleção contextual, controla o anel de três segundos, a TV e o jogo no monitor. cozinha.js contém os ingredientes, o corte, a cocção e o som de contato. lavanderia.js gera o tambor, a água, o motor e o ciclo. Os objetos de cena usam coordenadas em metros e os elementos no interior do tambor usam raio normalizado. A planta que obstruía a TV foi retirada da cena e da colisão.
 
 ## Edição e dependências
 
-Rode os comandos abaixo dentro de jogo com Node 22. Os testes usam o Chrome no caminho padrão do Windows em um perfil temporário. Eles atualizam as capturas locais.
+Rode os comandos abaixo dentro de jogo com Node 22. O script teste.cjs usa um perfil temporário do Chrome no macOS, Windows ou Linux. Defina CHROME_PATH se o executável estiver fora do caminho padrão. Os testes de captura atualizam as imagens locais.
 
 ```
 node build.cjs
@@ -65,7 +73,7 @@ Em cozinha.js, E na bandeja confirma o ingrediente e solicita o fechamento. O mo
 
 ## Refeição e lavagem
 
-refeicao.js gera as louças, mãos, comida, utensílios, água, queimador e sons contínuos. cozinha.js coordena os estados de preparo, prato servido e prato sujo. O modelo fica disponível para I apenas quando servido. E come ou lava conforme o estado. A próxima receita fica disponível depois da lavagem.
+maoscozinha.js cria as poses para apoiar o prato e a tigela, segurar o talher e lavar cada peça. refeicao.js coordena os gestos e gera as louças, comida, utensílios, água, queimador e sons contínuos. cozinha.js coordena os estados de preparo, prato servido e prato sujo. O modelo fica disponível para I apenas quando servido. E come ou lava conforme o estado. A próxima receita fica disponível depois da lavagem.
 
 Na pasta jogo/, execute `node build.cjs` e `node teste.cjs --atividades`. A captura preparo.jpg registra o queimador. sopa.jpg, macarrao.jpg e louca.jpg registram a pose em primeira pessoa.
 
