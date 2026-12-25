@@ -91,11 +91,15 @@ function tickLife(dt,now){
  if(tvOn&&roomTime-lastTV>.055&&cam.position.x<6.3)paintTV(roomTime)
  if(focusTask==='game'&&dt)gameTick(dt)
  for(const a of activities)a.tick(dt)
+ cidade.shopWash?.tick(dt)
  let guide='',help=''
  if(kitchen.dinner.task)guide=''
  else if(focusTask==='phone')help=phone.help()
  else if(focusTask==='tv'){guide=tvOn?'0'+(channel+1)+'　 /　 '+channels[channel]:'TV desligada';help='A / D · Canal　　F · '+(tvOn?'Desligar':'Ligar')+'　　E · Guardar'}
- else if(focusTask==='wash')help=(laundry.state==='fim'?'Lavagem concluída':laundry.stage)+'　 /　 E · Levantar'
+ else if(focusTask==='wash'){
+  const watching=(cidade.active?cidade.shopWash:laundry).observed
+  help=(watching.state==='fim'?'Lavagem concluída':tr(watching.stage))+'　 /　 E · Levantar'
+ }
  else if(focusTask==='game')help='A / D · Mover　 W · Girar　 S · Descer　 Espaço · Soltar　 E · Sair'
  else if(!seated)guide=roomTime<messageUntil?message:activities.map(a=>a.status()).filter(Boolean).join('　•　')
  if(mode==='play'){guide=magazine.hint(guide||'');help=magazine.hint(help||'')}

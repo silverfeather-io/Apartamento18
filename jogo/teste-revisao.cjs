@@ -1,6 +1,7 @@
 const {spawn}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),os=require('node:os')
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ap18-revisao-'))
-const chrome=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--enable-unsafe-swiftshader','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{windowsHide:true})
+const executable=process.env.CHROME_PATH||({darwin:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',win32:'C:/Program Files/Google/Chrome/Application/chrome.exe'}[process.platform]||'google-chrome')
+const chrome=spawn(executable,['--headless=new','--enable-unsafe-swiftshader','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{windowsHide:true})
 const sleep=t=>new Promise(r=>setTimeout(r,t))
 async function run(){
  let port
@@ -49,6 +50,8 @@ async function run(){
  aimAt(16.8,5.72,[17.88,1.24,5.72]);onkeydown({code:'KeyE'});for(let i=0;i<30;i++)updateExtra(.06)
  ok(liftAmount===1&&extraFree(18,4.6),'Elevador aberto')
  cam.position.set(16.8,1.57,4.6);keys.add('KeyW');for(let i=0;i<22;i++){move(.06);updateExtra(.06)}
+ ok(cidade.modal&&!ending,'Seleção de andar')
+ onkeydown({code:'Escape'});pause();$('finish').click()
  ok(ending&&mode==='end'&&!$('ending').hidden,'Fim')
  const overlaps=[]
  for(let i=0;i<blocks.length;i++)for(let j=i+1;j<blocks.length;j++){
@@ -60,7 +63,7 @@ async function run(){
  })()`)
  console.log(result)
  await sleep(1300)
- fs.writeFileSync('despedida.jpg',Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:90})).data,'base64'))
+ fs.writeFileSync(path.resolve(process.env.AP18_SHOTS||'.','despedida.jpg'),Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:90})).data,'base64'))
  await js("document.querySelector('#ending button').click()")
  await sleep(3200);for(let i=0;i<50&&!await js('window.document.getElementById(\'intro\').hidden');i++)await sleep(100)
  if(!await js("mode==='menu'&&!ending&&doorAmount===0&&liftAmount===0"))throw Error('Reinício')

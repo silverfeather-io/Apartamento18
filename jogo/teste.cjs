@@ -1,7 +1,7 @@
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path')
 const dir=fs.mkdtempSync(path.join(require('os').tmpdir(),'ap18-'))
 const executable=process.env.CHROME_PATH||({darwin:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',win32:'C:/Program Files/Google/Chrome/Application/chrome.exe'}[process.platform]||'google-chrome')
-const chrome=spawn(executable,['--headless=new','--enable-unsafe-swiftshader','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'--window-size=1080,700','about:blank'],{windowsHide:true})
+const chrome=spawn(executable,['--headless=new','--enable-unsafe-swiftshader','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'--window-size=1080,700','about:blank'],{windowsHide:true,stdio:'ignore'})
 const sleep=t=>new Promise(r=>setTimeout(r,t))
 async function run(){
  let port
@@ -9,12 +9,28 @@ async function run(){
  const tabs=await (await fetch('http://127.0.0.1:'+port+'/json')).json()
  let ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl),id=0,pending={}
  await new Promise(r=>ws.onopen=r)
- ws.onmessage=e=>{let o=JSON.parse(e.data);if(o.id)pending[o.id](o.result);if(o.method==='Runtime.consoleAPICalled'&&o.params.type==='error')console.error(o.params.args.map(a=>a.value).join(' ').slice(-800));if(o.method==='Runtime.exceptionThrown')console.log(o.params.exceptionDetails.exception.description)}
+ ws.onmessage=e=>{let o=JSON.parse(e.data);if(o.id)pending[o.id](o.result);if(o.method==='Runtime.consoleAPICalled'&&o.params.type==='error')console.error(o.params.args.map(a=>a.value).join(' ').slice(-1000));if(o.method==='Runtime.exceptionThrown')console.log(o.params.exceptionDetails.exception.description)}
  const send=(method,params={})=>new Promise(r=>{pending[++id]=r;ws.send(JSON.stringify({method,params,id}))})
  async function js(expression){let r=await send('Runtime.evaluate',{expression,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
  await send('Runtime.enable');await send('Page.enable')
  if(process.argv.includes('--fotos'))await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false})
  await send('Page.navigate',{url:require('url').pathToFileURL(path.resolve('../Apartamento 18.html')).href})
+ if(process.argv.includes('--exportar-nuvem')){
+  await require('./modelos-nuvem.cjs')(js,sleep)
+  await send('Browser.close');ws.close();return
+ }
+ if(process.argv.includes('--estabilidade')){
+  await require('./teste-estabilidade.cjs')({js,send,sleep,snap})
+  await send('Browser.close');ws.close();return
+ }
+ if(process.argv.includes('--percurso')){
+  await require('./teste-percurso.cjs')({js,send,sleep,snap})
+  await send('Browser.close');ws.close();return
+ }
+ if(process.argv.includes('--cidade')){
+  await require('./teste-cidade.cjs')({js,send,sleep,snap})
+  await send('Browser.close');ws.close();return
+ }
  if(process.argv.includes('--ciclo')){
   await require('./teste-ciclo.cjs')({js,send,sleep})
   await send('Browser.close');ws.close();return
@@ -25,7 +41,7 @@ async function run(){
  }
  await sleep(3200);for(let i=0;i<50&&!await js('window.document.getElementById(\'intro\').hidden');i++)await sleep(100)
  console.log(await js('[items.length,renderer.info.render.calls,renderer.info.render.triangles]'))
- async function snap(file){fs.writeFileSync(file+'.jpg',Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:88})).data,'base64'))}
+ async function snap(file){fs.writeFileSync(path.resolve(process.env.AP18_SHOTS||'.',file+'.jpg'),Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:88})).data,'base64'))}
  if(process.argv.includes('--fotos')){
   await js("setMode('play');document.getElementById('hud').style.visibility='hidden';void 0")
   for(const [name,x,z,a,p] of [['sala',3.68,3.47,.185,-.15],['cozinha',7.91,3.1,0,-.18],['quarto',5.96,5.65,3.37,-.21],['escritorio',2.3,5.66,3.14,-.21]]){

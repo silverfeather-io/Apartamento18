@@ -1,10 +1,12 @@
 # Apartamento 18
 
-Um jogo de exploração em primeira pessoa da Silver Feather Studios. Passe um dia no 18º andar, escolha um canal de TV, jogue no computador ou prepare o almoço enquanto a roupa lava.
+Um jogo de exploração em primeira pessoa da Silver Feather Studios. Passe um dia no 18º andar, escolha um canal de TV, jogue no computador ou prepare o almoço enquanto a roupa lava. Desça pelo elevador para explorar Santa Aurora, o Mirante e a Vila das Acácias.
 
 ![Menu Revista](jogo/abertura.jpg)
 
 ## Como jogar
+
+[Guia da cidade e capturas](docs/cidade/README.md) · [Cena editável do Blender](cidade/Santa%20Aurora.blend)
 
 Abra [Apartamento 18.html](Apartamento%2018.html) no Chrome ou Edge para PC com WebGL 2. O HTML funciona sozinho e sem internet. Só a cotação ao vivo precisa de conexão. O [pacote completo](Apartamento18.zip) inclui o HTML, os fontes editáveis e a biblioteca de modelos.
 
@@ -30,7 +32,9 @@ Caminhe com WASD, corra com Shift e olhe com o mouse. Mire e pressione E. Ao exa
 | Cozinha | Abra a parte inferior da geladeira com E a um passo de distância. Escolha carne ou legumes. A porta fecha sozinha. Se estiver no caminho, dê um passo para trás. Use E na tábua, na faca, nos pedaços e depois na panela. A comida fica pronta em nove segundos. Mire o prato ao lado do fogão. I examina e E inicia a refeição. Use E no prato sujo na pia antes de repetir. |
 | Lavanderia | E no cesto pega roupas. Na lavadora, E coloca e outro E inicia o ciclo. Durante a lavagem, E aproxima a câmera. E ou W levanta. Quando acabar, use E para retirar as roupas e guarde-as no cesto com E. I inspeciona o cesto. |
 | Banheiro | Mire o vaso e pressione E. Clique nos aplicativos e em Início para voltar. Na tela inicial, E ou W levanta. Se necessário, clique para retomar o mouse. |
-| Hall | Abra a porta 18 e chame o elevador com E. Entrar na cabine encerra a sessão. |
+| Hall | Abra a porta 18 e chame o elevador com E. Na cabine escolha 1 para descer ao lobby e 2 para voltar ao apartamento. |
+| Lavanderia Nuvem | Mire no cesto central e use E. Escolha qualquer uma das oito máquinas e use E para carregar, iniciar e observar. E ou W levanta. Retire as roupas com E e devolva ao cesto. |
+| Cidade | Use M para ver o mapa e E para interagir. No menu de pausa, Encerrar leva à despedida. |
 
 ![Lavadora em funcionamento](jogo/lavagem.jpg)
 

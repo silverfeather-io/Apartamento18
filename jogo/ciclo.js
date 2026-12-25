@@ -201,13 +201,13 @@ const ciclo=(()=>{
   uniforms.source.value=source.texture;uniforms.stepUV.value.set(x/source.width,y/source.height)
   quad.material=material;renderer.setRenderTarget(target);renderer.render(quad,ortho)
  }
- function render(){
+ function render(scene=world){
   const {width:w,height:h}=renderer.domElement
   if(image.width!==w||image.height!==h){
    image.setSize(w,h)
    for(const target of [small,temp,wide])target.setSize(Math.ceil(w/5),Math.ceil(h/5))
   }
-  renderer.setRenderTarget(image);renderer.render(world,cam)
+  renderer.setRenderTarget(image);renderer.render(scene,cam)
   screen(extract,small,image,1.3,1.3)
   sunScreen.copy(u.solar.value).transformDirection(cam.matrixWorldInverse)
   const facing=-sunScreen.z

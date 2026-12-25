@@ -43,11 +43,7 @@ function updateExtra(dt){
    liftAmount+=Math.sign(liftTarget-liftAmount)*Math.min(Math.abs(liftTarget-liftAmount),dt*1.3)
    apartmentDoor.rotation.y=-doorAmount*pi/2
    liftLeft.position.z=4.2-liftAmount*.8;liftRight.position.z=5+liftAmount*.8
-   if(liftAmount>.96&&cam.position.x>18.45&&Math.abs(cam.position.z-4.6)<.65){
-     ending=true;setMode('end');$('ending').hidden=false
-     if(document.pointerLockElement)document.exitPointerLock()
-     if(gain)gain.gain.setTargetAtTime(0,audio.currentTime,.4)
-   }
+   cidade.cabin(liftAmount>.96&&cam.position.x>18.45&&Math.abs(cam.position.z-4.6)<.65)
  }else{
   const page=Math.floor(readingTime/10);readingTime+=dt
   if(Math.floor(readingTime/10)!==page)cue('paper')

@@ -62,7 +62,7 @@ label{display:flex;justify-content:space-between;align-items:center;width:260px;
 <div id=cover>
 <h1>Apartamento <i>18</i></h1>
 <p>Uma manhã sem pressa.</p>
-<button id=start>Jogar　 →</button> <button id=options>Opções</button>
+<button id=start>Jogar　 →</button> <button id=options>Opções</button> <button id=finish hidden>Encerrar</button>
 <nav aria-label="Ambientes">
 <button id=prev aria-label="Ambiente anterior">‹</button>
 <div id=dots></div>
@@ -85,4 +85,19 @@ label{display:flex;justify-content:space-between;align-items:center;width:260px;
 body.phone #activity{font-size:clamp(12px,1.7vh,16px);bottom:1%;padding:6px 16px}body.phone #guide{display:none}</style><div id=hud hidden><div id=activity></div><div id=guide></div><div id=dot></div><div id=hint></div><div id=room></div><div class=help id=tips hidden></div></div>
 <div id=detail hidden><small>Arraste para girar　 /　 Roda para ampliar　 /　 E para voltar</small><div id=info><h2 id=nameplate></h2><p id=story></p></div></div>
 <section id=ending hidden><small>Silver Feather Studios</small><h2>Até a <i>próxima.</i></h2><p>A cidade já acordou.</p><button onclick="location.reload()">Voltar para casa <span>↻</span></button></section>
-<script src=idioma.js></script><script src=three.js></script><script src=mundo.js></script><script src=casa.js></script><script src=extensao.js></script><script src=arte.js></script><script src=maos.js></script><script src=leitura.js></script><script src=atividades.js></script><script src=alvorada.js></script><script src=relogio.js></script><script src=ciclo.js></script><script src=maoscozinha.js></script><script src=refeicao.js></script><script src=cozinha.js></script><script src=lavanderia.js></script><script src=aplicativos.js></script><script src=celular.js></script><script src=jogo.js></script><script src=menu.js></script><!-- First Person hands rigged © David Fischer, CC BY. https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db | https://creativecommons.org/licenses/by/4.0/ | Malha recortada, espelhada e posada para leitura, relógio e atividades. --></body></html>
+<script src=idioma.js></script><script src=three.js></script><script src=mundo.js></script><script src=casa.js></script><script src=extensao.js></script><script src=arte.js></script><script src=maos.js></script><script src=leitura.js></script><script src=atividades.js></script><script src=alvorada.js></script><script src=relogio.js></script><script src=ciclo.js></script><script src=maoscozinha.js></script><script src=refeicao.js></script><script src=cozinha.js></script><script src=lavanderia.js></script><script src=aplicativos.js></script><script src=celular.js></script><style>
+#visit{position:fixed;inset:0;display:grid;place-items:center;background:#0c20246e;backdrop-filter:blur(5px);z-index:3;cursor:default}
+#visit article{width:min(94vw,510px);max-height:94vh;overflow:auto;background:#123632fa;border:1px solid #bda882;border-radius:14px;padding:clamp(20px,4vh,36px);box-shadow:0 14px 80px #06161769}
+#visit article:has(canvas){width:min(94vw,1120px)}
+#visit small{letter-spacing:.16em;color:#f1cd90}
+#visit h2{font:normal clamp(25px,4vh,42px) Georgia;margin:14px 0}
+#visit p{line-height:1.6;font-size:16px}
+#visit canvas{width:100%;height:auto;position:static;z-index:auto;border-radius:7px}
+#visit button{display:block;background:#ffe1a9;color:#19332f;border:0;border-radius:7px;margin:9px 0 0;text-align:left;font:16px sans-serif;padding:13px 18px;width:100%;cursor:pointer}
+#visit button:hover{background:white}
+#visit button:last-child{background:transparent;color:#ffe1a9;border:1px solid #ffe1a959}
+#visit canvas.shirt{display:block;margin:auto;width:min(100%,36vh,330px)}
+#visit article:has(.shirt){width:min(94vw,510px)}
+#menu #finish{font-size:15px;margin-left:8px}
+</style><section id=visit hidden><article></article></section>
+<script src=malhas.js></script><script src=percurso.js></script><script src=urbano.js></script><script src=cidade.js></script><script src=jogo.js></script><script src=menu.js></script><!-- First Person hands rigged © David Fischer, CC BY. https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db | https://creativecommons.org/licenses/by/4.0/ | Malha recortada, espelhada e posada para leitura, relógio e atividades. --></body></html>

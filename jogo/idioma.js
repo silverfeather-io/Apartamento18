@@ -10,6 +10,9 @@ Apartamento 18|Apartment 18
 Uma manhã sem pressa.|A slow morning.
 Jogar|Play
 Opções|Options
+Mapa|Map
+Escolher andar|Choose floor
+Encerrar|End session
 Ambiente anterior|Previous room
 Próximo ambiente|Next room
 Pausar|Pause
@@ -213,6 +216,8 @@ Macarrão com carne|Pasta with meat
 O cheiro da horta da minha avó.|The scent of my grandmother's vegetable garden.
 Guardei as folhas menores de manjericão para o final.|I saved the smaller basil leaves for last.
 Roupas guardadas · cesto disponível|Clothes stored · basket available
+Pegue roupas no cesto central|Pick up clothes from the center basket
+Devolva as roupas ao cesto|Return the clothes to the basket
 Pegue roupas no cesto atrás de você|Pick up clothes from the basket behind you
 Guarde as roupas limpas no cesto|Put the clean clothes in the basket
 Pegar roupas|Pick up clothes

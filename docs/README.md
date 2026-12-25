@@ -1,9 +1,10 @@
 # Documentação técnica do Apartamento 18
 
-O Apartamento 18 é um jogo de exploração em primeira pessoa da Silver Feather Studios para navegadores de desktop. O jogador passa uma manhã no apartamento e decide quando encerrar a sessão.
+O Apartamento 18 é um jogo de exploração em primeira pessoa da Silver Feather Studios para navegadores de desktop. O jogador passa o dia no apartamento ou na cidade e decide quando encerrar a sessão.
 
 ## Índice
 
+- [Cidade V3, Blender e testes de percurso](cidade/README.md)
 - [Experiência e controles](experiencia.md)
 - [Arquitetura e execução](arquitetura.md)
 - [Mecânicas e estados](mecanicas.md)

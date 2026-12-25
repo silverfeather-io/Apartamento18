@@ -1,0 +1,497 @@
+{
+  "unidade": "metro",
+  "coordenadas": "X cresce para leste da planta, Z cresce para sul, Y é altura; origem no canto noroeste do perímetro do protótipo. Não é georreferenciamento.",
+  "dimensoes_xz_m": [
+    1039.6999999999998,
+    467.2
+  ],
+  "planta_svg_transformacao": "x_svg = 55 + (X - 10)*1.42; y_svg = 170 + (Z - 10)*1.42, em unidades do SVG V3",
+  "quadras": {
+    "origens_x": [
+      10,
+      123.3,
+      236.6,
+      359.9,
+      473.2,
+      586.5,
+      709.8,
+      823.0999999999999,
+      936.3999999999999
+    ],
+    "origens_z": [
+      10,
+      123.3,
+      250.6,
+      363.9
+    ],
+    "dimensao_base_m": [
+      93.3,
+      93.3
+    ],
+    "id": "coluna A a I, linha 1 a 4; células ocupadas pelo parque não são lotes"
+  },
+  "vias": [
+    {
+      "nome": "Via do Mirante",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        0,
+        0,
+        10.0,
+        467.2
+      ]
+    },
+    {
+      "nome": "Rua da Serra",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        103.3,
+        0,
+        20.0,
+        467.2
+      ]
+    },
+    {
+      "nome": "Rua dos Ipês",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        216.6,
+        0,
+        20.0,
+        467.2
+      ]
+    },
+    {
+      "nome": "Avenida da Estação",
+      "tipo": "avenida",
+      "retangulo_xz_m": [
+        329.9,
+        0,
+        30.0,
+        467.2
+      ]
+    },
+    {
+      "nome": "Rua do Jardim",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        453.2,
+        0,
+        20.0,
+        10
+      ]
+    },
+    {
+      "nome": "Rua do Jardim",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        453.2,
+        216.6,
+        20.0,
+        250.6
+      ]
+    },
+    {
+      "nome": "Rua das Oficinas",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        566.5,
+        0,
+        20.0,
+        10
+      ]
+    },
+    {
+      "nome": "Rua das Oficinas",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        566.5,
+        216.6,
+        20.0,
+        250.6
+      ]
+    },
+    {
+      "nome": "Avenida Central",
+      "tipo": "avenida",
+      "retangulo_xz_m": [
+        679.8,
+        0,
+        30.0,
+        467.2
+      ]
+    },
+    {
+      "nome": "Rua das Acácias",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        803.0999999999999,
+        0,
+        20.0,
+        467.2
+      ]
+    },
+    {
+      "nome": "Rua da Vila",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        916.3999999999999,
+        0,
+        20.0,
+        467.2
+      ]
+    },
+    {
+      "nome": "Via dos Quintais",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        1029.6999999999998,
+        0,
+        10.0,
+        467.2
+      ]
+    },
+    {
+      "nome": "Via do Norte",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        0,
+        0,
+        1039.6999999999998,
+        10.0
+      ]
+    },
+    {
+      "nome": "Rua das Flores",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        0,
+        103.3,
+        359.9,
+        20.0
+      ]
+    },
+    {
+      "nome": "Rua das Flores",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        679.8,
+        103.3,
+        359.89999999999986,
+        20.0
+      ]
+    },
+    {
+      "nome": "Avenida das Palmeiras",
+      "tipo": "avenida",
+      "retangulo_xz_m": [
+        0,
+        216.6,
+        1039.6999999999998,
+        34.0
+      ]
+    },
+    {
+      "nome": "Rua Aurora",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        0,
+        343.9,
+        1039.6999999999998,
+        20.0
+      ]
+    },
+    {
+      "nome": "Rua dos Quintais",
+      "tipo": "rua",
+      "retangulo_xz_m": [
+        0,
+        457.2,
+        1039.6999999999998,
+        10.0
+      ]
+    },
+    {
+      "nome": "Travessa do Manacá",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        750.4499999999999,
+        10,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua do Sabiá",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        709.8,
+        52.65,
+        93.3,
+        8
+      ]
+    },
+    {
+      "nome": "Travessa do Ipê Roxo",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        750.4499999999999,
+        123.3,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua do Beija-flor",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        709.8,
+        165.95,
+        93.3,
+        8
+      ]
+    },
+    {
+      "nome": "Travessa da Jandaia",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        750.4499999999999,
+        250.6,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua do Alecrim",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        709.8,
+        293.25,
+        93.3,
+        8
+      ]
+    },
+    {
+      "nome": "Travessa do Cambuci",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        750.4499999999999,
+        363.9,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua do Manjericão",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        709.8,
+        406.54999999999995,
+        93.3,
+        8
+      ]
+    },
+    {
+      "nome": "Travessa do Jatobá",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        863.7499999999999,
+        123.3,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua da Hortênsia",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        823.0999999999999,
+        165.95,
+        93.3,
+        8
+      ]
+    },
+    {
+      "nome": "Travessa do Guapuruvu",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        863.7499999999999,
+        250.6,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua da Pitanga",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        823.0999999999999,
+        293.25,
+        93.3,
+        8
+      ]
+    },
+    {
+      "nome": "Travessa do Pinhão",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        863.7499999999999,
+        363.9,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua da Jabuticaba",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        823.0999999999999,
+        406.54999999999995,
+        93.3,
+        8
+      ]
+    },
+    {
+      "nome": "Travessa da Quaresmeira",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        977.0499999999998,
+        10,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua da Goiabeira",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        936.3999999999999,
+        52.65,
+        93.3,
+        8
+      ]
+    },
+    {
+      "nome": "Travessa do Jacarandá",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        977.0499999999998,
+        123.3,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua do Colibri",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        936.3999999999999,
+        165.95,
+        93.3,
+        8
+      ]
+    },
+    {
+      "nome": "Travessa da Gardênia",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        977.0499999999998,
+        250.6,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua do Açafrão",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        936.3999999999999,
+        293.25,
+        93.3,
+        8
+      ]
+    },
+    {
+      "nome": "Travessa do Limoeiro",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        977.0499999999998,
+        363.9,
+        12,
+        93.3
+      ]
+    },
+    {
+      "nome": "Rua da Paineira",
+      "tipo": "residencial",
+      "retangulo_xz_m": [
+        936.3999999999999,
+        406.54999999999995,
+        93.3,
+        8
+      ]
+    }
+  ],
+  "parque": {
+    "nome": "Parque das Palmeiras",
+    "retangulo_xz_m": [
+      359.9,
+      10,
+      319.9,
+      206.6
+    ],
+    "lago_principal": {
+      "centro_xz_m": [
+        502.9,
+        106
+      ],
+      "raios_xz_m": [
+        69,
+        34
+      ]
+    },
+    "lago_menor": {
+      "centro_xz_m": [
+        615.9,
+        145
+      ],
+      "raios_xz_m": [
+        25,
+        15
+      ]
+    },
+    "fonte": {
+      "centro_xz_m": [
+        614.9,
+        72
+      ],
+      "raio_praca_m": 17
+    },
+    "circuito": {
+      "recuo_passeio_m": 9,
+      "largura_passeio_m": 5,
+      "recuo_ciclovia_m": 15,
+      "largura_ciclovia_m": 2.2
+    },
+    "acessos": [
+      "oeste",
+      "leste",
+      "sul pela avenida"
+    ]
+  },
+  "pracas": [
+    [
+      "1,0",
+      "Praça do Mirante"
+    ],
+    [
+      "4,3",
+      "Praça Aurora"
+    ],
+    [
+      "7,0",
+      "Praça das Acácias"
+    ]
+  ],
+  "volumes": "../catalogo/geometria.json"
+}

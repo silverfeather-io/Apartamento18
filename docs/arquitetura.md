@@ -13,7 +13,11 @@ O projeto usa scripts JavaScript carregados em ordem pelo HTML. Os módulos comp
 | jogo/mundo.js | Cena, câmera, renderizador, iluminação, geometria básica e colisões |
 | jogo/casa.js | Móveis, objetos e informações de inspeção |
 | jogo/arte.js | Acabamentos, cidade, vegetação e elementos visuais |
-| jogo/extensao.js | Sofá, porta, hall, elevador e encerramento |
+| jogo/extensao.js | Sofá, porta, hall e chamada de elevador |
+| jogo/malhas.js | Dados V3 e exportação das malhas geradas no Blender |
+| jogo/cidade.js | Viagem, exploração, estabelecimentos e encerramento |
+| jogo/percurso.js | Colisões, limites, lagos e mapa |
+| jogo/urbano.js | Cena externa, materiais, efeitos e carregamento de detalhes |
 | jogo/maos.js | Geometria adaptada das mãos |
 | jogo/leitura.js | Livro e animação das mãos durante a leitura |
 | jogo/atividades.js | Seleção contextual, TV, controle e minijogo |

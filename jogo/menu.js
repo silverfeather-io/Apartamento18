@@ -1,7 +1,7 @@
 'use strict'
 const magazine=(()=>{
  const scenes=[...$('scenes').children],names=['Sala','Cozinha','Quarto','Escritório']
- const defaults={KeyW:'Avançar',KeyS:'Recuar',KeyA:'Esquerda',KeyD:'Direita',ShiftLeft:'Correr',KeyE:'Interagir',KeyI:'Examinar',KeyT:'Ver horas',KeyF:'TV',KeyR:'Reiniciar jogo',Space:'Soltar peça'}
+ const defaults={KeyW:'Avançar',KeyS:'Recuar',KeyA:'Esquerda',KeyD:'Direita',ShiftLeft:'Correr',KeyE:'Interagir',KeyI:'Examinar',KeyT:'Ver horas',KeyM:'Mapa',KeyF:'TV',KeyR:'Reiniciar jogo',Space:'Soltar peça'}
  const codes=Object.keys(defaults),storage='ap18-preferencias'
  let prefs={},waiting='',index=0,timer,paused=false,ready=false
  try{const parsed=JSON.parse(localStorage.getItem(storage));if(parsed&&typeof parsed==='object')prefs=parsed}catch{}
@@ -11,6 +11,9 @@ const magazine=(()=>{
  // Preserve atalhos antigos mesmo quando T já era usado em outra ação.
  if(mapping&&typeof mapping==='object'&&!mapping.KeyT){
   mapping.KeyT=['KeyT','KeyH',...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',k=>'Key'+k)].find(k=>!Object.values(mapping).includes(k))
+ }
+ if(mapping&&typeof mapping==='object'&&!mapping.KeyM){
+  mapping.KeyM=['KeyM',...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',k=>'Key'+k)].find(k=>!Object.values(mapping).includes(k))
  }
  if(!mapping||!codes.every(c=>valid(mapping[c]))||new Set(codes.map(c=>mapping[c])).size!==codes.length)mapping=reset()
  function save(){
@@ -23,7 +26,7 @@ const magazine=(()=>{
   return codes.find(c=>mapping[c]===k)||(codes.includes(k)||k==='ShiftRight'?'':k)
  }
  function hint(text){
-  return tr(text).replace(/\b(WASD|Shift|Espaço|Space|[WASDEIFRT])\b/g,m=>{
+  return tr(text).replace(/\b(WASD|Shift|Espaço|Space|[WASDEIFRTM])\b/g,m=>{
    if(m==='WASD')return ['KeyW','KeyA','KeyS','KeyD'].map(c=>label(mapping[c])).join('')
    return tr(label(mapping[(m==='Espaço'||m==='Space')?'Space':m==='Shift'?'ShiftLeft':'Key'+m]))
   })

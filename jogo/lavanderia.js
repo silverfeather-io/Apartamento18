@@ -186,19 +186,18 @@ function washGlass(sim){
  return mat
 }
 
-// O ciclo continua fora do cômodo, mas só desenha o interior nas proximidades.
-function laundryRoom(){
- const sim=makeDrum(),glass=washGlass(sim),lcd=liveTexture(512,170)
- const cloth=basket.getObjectByName('Roupa')
+// O modelo é construído uma vez. As cópias compartilham geometrias e
+// acabamentos, com um visor LCD e uma simulação próprios por carga.
+function modelWasher(lcd){
  const machine=group(11.39,0,.61,0,()=>{
   b(0,.53,0,.91,1.05,.91,white,.045)
   b(0,.105,.454,.842,.092,.014,0xd1dedc,.006)
   b(0,.92,.459,.863,.189,.024,0xc5d5d3,.011)
   b(-.2,.923,.474,.348,.129,.03,dark,.013)
-  panel(-.2,.923,.491,.308,.103,lcd.mat)
+  panel(-.2,.923,.491,.308,.103,lcd.mat).name='LCD'
   for(let [r,z,t,c] of [[.34,.464,.024,metal],[.322,.488,.017,iv],[.297,.501,.026,0x354450],[.275,.515,.012,0xaabbbd],[.262,.519,.01,0x122331]])ring(0,.46,z,r,t,c)
   cy(0,.46,.477,.336,.062,dark).rotation.x=pi/2
-  mesh(new T.CircleGeometry(.263,96),glass,0,.46,.526)
+  mesh(new T.CircleGeometry(.263,96),dark,0,.46,.526).name='Vigia'
   b(.311,.46,.54,.044,.13,.04,metal,.016)
   b(-.333,.46,.503,.047,.143,.039,0x46555a,.012)
   cy(.27,.92,.49,.069,.05,metal).rotation.x=pi/2
@@ -207,8 +206,19 @@ function laundryRoom(){
   for(let i=0;i<3;i++)cy(.012+i*.065,.927,.482,.018,.013,i===0?0x469c89:metal).rotation.x=pi/2
   for(let i=0;i<12;i++)b(-.293+i*.027,.109,.464,.014,.029,.003,metal)
  })
- const key=interactable('Lavadora',machine)
- let state='cesto',elapsed=0,lastLevel=-1.23,lastFrame=-1,stage='',prevText='',motor=null,levelGain=0,dirty=true
+ return machine
+}
+
+function washerCycle(machine,lcd,idleGlass=null){
+ const key=interactable('Lavadora',machine),pane=machine.getObjectByName('Vigia')
+ let sim,glass
+ function prepare(){
+  if(!sim){sim=makeDrum();glass=washGlass(sim)}
+  pane.material=glass
+ }
+ if(idleGlass)pane.material=idleGlass
+ else prepare()
+ let state='cesto',elapsed=0,lastLevel=-1.23,lastFrame=-1,stage='',prevText='',motor=null,levelGain=0,dirty=!idleGlass
  const duration=32
  function startMotor(){
   if(!audio||motor)return
@@ -243,30 +253,34 @@ function laundryRoom(){
   if(state==='lavando'){g.fillStyle='#62dcb4';g.fillRect(13,139,486*elapsed/duration,7)}
   map.needsUpdate=true
  }
- function use(g){
-  if(g===basket){
-   if(state==='cesto'){state='levando';cloth.visible=false}
-   else if(state==='limpa'){state='cesto';cloth.visible=true;noteHUD('Roupas guardadas · cesto disponível')}
-   else if(state==='levando'){state='cesto';cloth.visible=true}
-   else inspect(basket)
-   return true
+ function use(hand){
+  if(state==='lavando'){
+   // O deslocamento é o da câmera doméstica no referencial da própria máquina.
+   const p=machine.localToWorld(new V(0,.503,1.368))
+   focusOn('wash',p.x,p.y,p.z,machine.rotation.y,-.044,49)
+   return
   }
-  if(g!==key)return false
-  if(state==='lavando'){focusOn('wash',11.39,.503,1.978,0,-.044,49);return true}
-  dirty=true
-  if(state==='levando'){state='carregada';rustle(720,.39,.15)}
-  else if(state==='carregada'){state='lavando';elapsed=0;startMotor()}
-  else if(state==='fim'){state='limpa';elapsed=0;rustle(900,.36,.17)}
-  else if(state==='cesto')noteHUD('Pegue roupas no cesto atrás de você')
-  else if(state==='limpa')noteHUD('Guarde as roupas limpas no cesto')
-  return true
+  if(state==='cesto'&&hand.load==='levando'){
+   prepare();hand.load='';state='carregada';dirty=true;rustle(720,.39,.15)
+  }else if(state==='carregada'){
+   state='lavando';elapsed=0;stage='Enchendo';startMotor()
+  }else if(state==='fim'&&!hand.load){
+   hand.load='limpa';state='cesto';elapsed=0;stage='';rustle(900,.36,.17)
+   if(idleGlass)pane.material=idleGlass
+   else dirty=true
+  }else{
+   noteHUD(hand.load?hand.load==='limpa'?'Guarde as roupas limpas no cesto':'Roupas sujas · leve à lavadora':hand.prompt)
+  }
  }
- function hint(g){
-  if(g===basket)return ({cesto:'E · Pegar roupas　 /　 I · Examinar',levando:'E · Devolver roupas',limpa:'E · Guardar roupas limpas'})[state]||'E · Examinar o cesto'
-  if(g===key)return ({cesto:'Lavadora · pegue roupas no cesto',levando:'E · Colocar roupas',carregada:'E · Iniciar lavagem',lavando:'E · Observar lavagem',fim:'E · Retirar roupas limpas',limpa:'Lavadora vazia'})[state]
+ function hint(load){
+  if(state==='carregada')return 'E · Iniciar lavagem'
+  if(state==='lavando')return 'E · Observar lavagem'
+  if(state==='fim')return load?'Devolva as roupas ao cesto':'E · Retirar roupas limpas'
+  return load==='levando'?'E · Colocar roupas':load==='limpa'?'Lavadora vazia':'Lavadora · pegue roupas no cesto'
  }
  function tick(dt){
-  const distance=cam.position.distanceTo(machine.position),running=state==='lavando'
+  const remote=Boolean(idleGlass)!==cidade.active
+  const distance=remote?Infinity:cam.position.distanceTo(machine.position),running=state==='lavando'
   if(ending){stopMotor();return}
   if(running){
    let left=Math.min(duration-elapsed,dt),omega=0
@@ -289,18 +303,105 @@ function laundryRoom(){
    if(elapsed>=duration-.0001){state='fim';stopMotor();dirty=true}
   }
   readout()
-  if((dirty||running&&roomTime-lastFrame>=.024)&&distance<4.3){
+  const nearby=distance<(idleGlass?11:4.3)
+  if((dirty||running&&roomTime-lastFrame>=.024)&&nearby){
    sim.render(elapsed,['carregada','lavando','fim'].includes(state));lastFrame=roomTime;dirty=false
   }
-  if(distance>=4.3&&running)dirty=true
+  if(!nearby&&running)dirty=true
+ }
+ return {machine,key,use,hint,tick,get sim(){return sim},get state(){return state},get level(){return lastLevel},
+  get volume(){return levelGain},get stage(){return stage},get motor(){return motor}}
+}
+
+// Desenha o gabinete, os comandos e os aros em lotes. Os originais ficam
+// disponíveis ao Raycaster para que a mira identifique a máquina certa.
+function batchWashers(scene,stations){
+ const groups=new Map()
+ for(const {machine} of stations){
+  machine.updateMatrix()
+  for(const part of machine.children){
+   if(part.name==='LCD'||part.name==='Vigia')continue
+   const id=part.geometry.uuid+part.material.uuid
+   if(!groups.has(id))groups.set(id,{part,poses:[]})
+   part.updateMatrix()
+   groups.get(id).poses.push(new T.Matrix4().multiplyMatrices(machine.matrix,part.matrix))
+   part.visible=false
+  }
+ }
+ for(const {part,poses} of groups.values()){
+  const copies=new T.InstancedMesh(part.geometry,part.material,poses.length)
+  poses.forEach((pose,i)=>copies.setMatrixAt(i,pose))
+  copies.receiveShadow=part.receiveShadow
+  copies.castShadow=part.castShadow
+  scene.add(copies)
+ }
+}
+
+// Cada ambiente tem seu cesto, sua carga em mãos e suas máquinas.
+// As oito estações da Nuvem podem trabalhar simultaneamente.
+function laundryRoom(scene,layout=null){
+ const shop=!!layout,bin=shop?basket.clone():basket
+ const hand={load:'',prompt:shop?'Pegue roupas no cesto central':'Pegue roupas no cesto atrás de você'}
+ const cloth=bin.getObjectByName('Roupa'),stations=[]
+ let observed=null
+ if(shop){
+  bin.position.fromArray(layout.basket);scene.add(bin)
+  const empty=makeDrum(),idleGlass=washGlass(empty)
+  empty.render(0,false)
+  for(const xyz of layout.machines){
+   const machine=laundry.machine.clone(),lcd=liveTexture(512,170)
+   machine.position.fromArray(xyz);machine.rotation.y=pi
+   machine.getObjectByName('LCD').material=lcd.mat
+   scene.add(machine)
+   stations.push(washerCycle(machine,lcd,idleGlass))
+  }
+  batchWashers(scene,stations)
+ }else{
+  const lcd=liveTexture(512,170)
+  stations.push(washerCycle(modelWasher(lcd),lcd))
+ }
+ const first=stations[0]
+ function use(g){
+  if(g===bin){
+   if(hand.load){
+    if(hand.load==='limpa')noteHUD('Roupas guardadas · cesto disponível')
+    hand.load=''
+   }else if(shop||first.state==='cesto')hand.load='levando'
+   else inspect(bin)
+  }else{
+   const station=stations.find(s=>s.key===g)
+   if(!station)return false
+   if(station.state==='lavando')observed=station
+   station.use(hand)
+  }
+  cloth.visible=!hand.load&&(shop||first.state==='cesto')
+  return true
+ }
+ function hint(g){
+  if(g===bin){
+   if(hand.load==='levando')return 'E · Devolver roupas'
+   if(hand.load==='limpa')return 'E · Guardar roupas limpas'
+   return shop||first.state==='cesto'?'E · Pegar roupas　 /　 I · Examinar':'E · Examinar o cesto'
+  }
+  return stations.find(s=>s.key===g)?.hint(hand.load)
+ }
+ function tick(dt){
+  for(const s of stations)s.tick(dt)
  }
  function status(){
-  if(state==='levando')return 'Roupas sujas · leve à lavadora'
-  if(state==='limpa')return 'Roupas limpas · guarde no cesto'
-  if(state==='fim')return 'Lavagem concluída · retire as roupas'
-  if(state==='carregada')return 'Pressione E na lavadora para começar'
+  if(hand.load==='levando')return 'Roupas sujas · leve à lavadora'
+  if(hand.load==='limpa')return 'Roupas limpas · guarde no cesto'
+  if(shop){
+   const busy=stations.flatMap((s,i)=>s.state==='fim'||s.state==='lavando'?
+    [String(i+1).padStart(2,'0')+' · '+tr(s.state==='fim'?'PRONTA':s.stage)]:[])
+   if(busy.length)return busy.join('　/　')
+  }
+  if(stations.some(s=>s.state==='fim'))return 'Lavagem concluída · retire as roupas'
+  if(stations.some(s=>s.state==='carregada'))return 'Pressione E na lavadora para começar'
  }
- return {hint,use,tick,status,key,sim,get state(){return state},get level(){return lastLevel},get volume(){return levelGain},get stage(){return stage},get motor(){return motor}}
+ return {hint,use,tick,status,stations,bin,key:first.key,machine:first.machine,
+  get observed(){return observed||first},get sim(){return first.sim},get state(){return hand.load||first.state},
+  get level(){return first.level},get volume(){return first.volume},get stage(){return first.stage},get motor(){return first.motor}}
 }
-const laundry=laundryRoom()
+const laundry=laundryRoom(world)
 activities.push(laundry)

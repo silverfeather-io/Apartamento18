@@ -4,7 +4,7 @@
 
 A planta principal mede 12 × 9 metros e tem pé-direito de 2,8 metros. O hall e a cabine do elevador estendem a cena a leste. A sala, a cozinha, a lavanderia, o escritório, o dormitório, o banheiro e o corredor são conectados por passagens. O jogador começa na sala.
 
-O jogo permite explorar sem limite de tempo. A porta do apartamento abre com interação contextual. No hall, o botão chama o elevador. Entrar na cabine encerra a sessão e oferece voltar para casa, o que recarrega o jogo.
+O jogo permite explorar sem limite de tempo. A porta do apartamento abre com interação contextual. No hall, o botão chama o elevador. A cabine permite viajar entre o 18º andar e a portaria. Caminhe pelo lobby até a avenida. A opção Encerrar fica no menu de pausa.
 
 ## Entrada padrão
 
@@ -12,6 +12,9 @@ O jogo permite explorar sem limite de tempo. A porta do apartamento abre com int
 | --- | --- |
 | W, A, S, D | Avançar, deslocar à esquerda, recuar e deslocar à direita |
 | Shift | Correr |
+| M | Abrir ou fechar o mapa durante a exploração |
+| T | Consultar o relógio |
+| 1, 2 ou 3 | Selecionar uma opção nos painéis da cidade |
 | Mouse | Olhar |
 | E | Interagir, confirmar ou sair de uma inspeção |
 | I | Inspecionar objetos e o prato servido |

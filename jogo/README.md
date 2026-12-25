@@ -13,7 +13,7 @@ Clique em **Play** ou **Jogar**. Caminhe com WASD, corra com Shift e olhe com o 
 - Aproxime-se de um objeto até o nome aparecer na mira. E abre a inspeção, arrastar gira e a roda ajusta a distância. Só E fecha. Se o navegador soltar o mouse, clique na cena para recapturá-lo ou arraste para olhar.
 - Mire o assento ou o encosto do sofá e aperte E. As almofadas têm inspeção própria. O livro tem cinco cenas ilustradas, em ciclo. A folha começa a passar a cada dez segundos. W levanta e restaura a posição anterior.
 - Siga pelo corredor até a porta 18. Use E para abrir. Dê um passo para trás se estiver na trajetória da porta. As portas 14 a 17 são cenográficas.
-- No hall, mire o botão à direita do elevador e aperte E. Entre na cabine para encerrar. Voltar para casa reinicia o jogo. Não existe tempo limite ou obrigação de sair.
+- No hall, mire o botão à direita do elevador e aperte E. Escolha o térreo na cabine e atravesse o lobby para chegar à rua. M abre o mapa. O retorno ao 18º preserva a sessão. Para terminar, use Esc e Encerrar. Não existe tempo limite ou obrigação de sair.
 
 ![Leitura](leitura.jpg)
 

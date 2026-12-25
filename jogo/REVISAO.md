@@ -107,3 +107,13 @@ Windows, Chrome headless, SwiftShader, HTML local. Em jogo/, node teste.cjs --fo
 ### Avaliação visual
 
 Conferi a marca, o menu e as quatro fotos em 640 × 360 e 1064 × 605. Veja ambientes.jpg e opcoes.jpg. A verificação dos volumes mediu ganhos do Web Audio. A escuta em equipamento físico e a captura do mouse fora do Chrome automatizado permanecem sem avaliação humana.
+
+
+## Cidade V3
+
+O [relatório de integração urbana](../docs/cidade/README.md) reúne os resultados da nova cabine, do lobby, da mobilidade e das atividades externas, além das regressões domésticas. A cabine oferece seleção de andar. O encerramento passou para o menu de pausa. As revisões acima registram o comportamento histórico.
+
+
+### Correção de superfícies e Lavanderia Nuvem
+
+O teste de movimento em `teste-estabilidade.cjs` cobre a rua, o tapete e a parede lateral externa. O teste de percurso verifica as oito máquinas, duas cargas simultâneas, o nível da água, os tecidos, a pausa e a câmera de observação. O [guia da cidade](../docs/cidade/README.md) contém as capturas comparativas e as instruções para regenerar a cena.

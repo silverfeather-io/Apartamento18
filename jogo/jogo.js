@@ -5,7 +5,7 @@ let examined=null,refreshBackdrop=false,openedAt=0
 function captureRoom(){
  // Preserve a perspectiva da exploração sem duplicar o objeto no fundo.
  examined.visible=false
- try{ciclo.render()}finally{examined.visible=true}
+ try{if(cidade.active)cidade.frame(0,previous);else ciclo.render()}finally{examined.visible=true}
  backdrop.width=Math.ceil(innerWidth/3);backdrop.height=Math.ceil(innerHeight/3)
  ctx.filter='blur(4px)'
  ctx.drawImage(canvas,-12,-12,backdrop.width+24,backdrop.height+24)
@@ -79,7 +79,7 @@ function setMode(m){
 function lock(){try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}
 $('start').onclick=()=>{
  if(mode!=='menu'||!$('settings').hidden||!magazine.ready)return
- sound();if(focusTask!=='phone')lock();setMode('play');$('start').textContent=tr('Continuar　→')
+ sound();cidade.resume();$('finish').hidden=false;if(focusTask!=='phone')lock();setMode('play');$('start').textContent=tr('Continuar　→')
  $('tips').textContent=magazine.hint('WASD · andar　 Mouse · olhar　 E · interagir　 T · relógio　 Shift · correr　 Esc · menu')
  let shown=window.tutorialShown;try{shown ||= sessionStorage.getItem('ap18-intro')}catch{}
  if(!shown){
@@ -89,13 +89,16 @@ $('start').onclick=()=>{
  }else $('tips').hidden=true
 }
 function pause(){
+ cidade.pauseVisit()
  setMode('menu');if(document.pointerLockElement)document.exitPointerLock()
 }
 document.onpointerlockchange=()=>{
  resetLook()
+ const wasLocked=locked
  locked=document.pointerLockElement===canvas
  if(locked&&$("tips").textContent===tr("Clique para retomar o controle do mouse"))$("tips").hidden=true
- if(!locked&&mode==='play'&&focusTask!=='phone')pause()
+ if(!locked&&cidade.mouseReleased())return
+ if(wasLocked&&!locked&&!cidade.modal&&mode==='play'&&focusTask!=='phone')pause()
 }
 onblur=()=>{keys.clear();drag=false;if(mode==='play')pause()}
 document.addEventListener('visibilitychange',()=>{if(audio)document.hidden?audio.suspend():audio.resume()})
@@ -120,11 +123,12 @@ function closeItem(restoreMouse){
 onkeydown=event=>{
  if(mode==='menu'){magazine.key(event);return}
  const e={code:magazine.logical(event.code),repeat:event.repeat,isTrusted:event.isTrusted}
+ if(cidade.key(e))return
  if(mode==='play'&&!focusTask&&!seated){
   if(e.code==='KeyT'){if(!e.repeat)relogio.toggle();return}
   if(relogio.raised&&(e.code==='KeyE'||e.code==='KeyI')){if(!e.repeat)relogio.toggle();return}
  }
- if(mode==='play'&&activityKey(e))return
+ if(mode==='play'&&!cidade.active&&activityKey(e))return
  if(e.repeat)return
  if(e.code==='Escape'){if(mode==='play')pause();return}
  if(mode==='play'&&seated){if(e.code==='KeyW')standUp();return}
@@ -135,6 +139,7 @@ onkeyup=e=>{if(mode==='menu')return;const code=magazine.logical(e.code);keys.del
 canvas.onmousedown=e=>{if(focusTask==='phone'){if(mode==='play')phone.click(e);return}if(mode==='play'&&!locked)lock();if(mode==='inspect')drag=true}
 onmouseup=()=>drag=false
 onmousemove=e=>{
+ if(cidade.modal)return
  if(focusTask==='phone'&&mode==='play'){phone.hover(e);return}
  let dx=e.movementX,dy=e.movementY
  if(mode==='inspect'&&drag){pivot.rotateOnWorldAxis(new V(0,1,0),dx*.009);pivot.rotateOnWorldAxis(new V(1,0,0),dy*.009)}
@@ -149,12 +154,13 @@ onmousemove=e=>{
 }
 onwheel=e=>{if(focusTask==='phone'&&mode==='play')phone.wheel(e);else if(mode==='inspect')zoom=T.MathUtils.clamp(zoom*Math.exp(-.001*e.deltaY),.58,1.42)}
 function free(x,z){
+ if(cidade.active)return cidade.free(x,z)
  return activities.every(a=>!a.free||a.free(x,z))&&extraFree(x,z)&&!blocks.some(([l,r,t,u])=>(x-Math.max(l,Math.min(r,x)))**2+(z-Math.max(t,Math.min(u,z)))**2<.0484)
 }
 function move(dt){
  let f=+keys.has('KeyW')-keys.has('KeyS'),s=+keys.has('KeyD')-keys.has('KeyA'),p=cam.position
  if(!f&&!s)return
- let d=dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?3.65:1.86)/Math.hypot(f,s),n=Math.ceil(d/.038)
+ let d=dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?(cidade.active?6.7:3.65):(cidade.active?2.45:1.86))/Math.hypot(f,s),n=Math.ceil(d/.038)
  let dx=(s*Math.cos(yaw)-f*Math.sin(yaw))*d/n,dz=(-f*Math.cos(yaw)-s*Math.sin(yaw))*d/n
  for(let i=0;i<n;i++){
  if(free(p.x+dx,p.z))p.x+=dx
@@ -177,9 +183,11 @@ function frame(now){
  let realDt=Math.max(0,(now-previous)/1000),dt=Math.min(.06,realDt);previous=now;score()
  if(mode==='menu'&&previousMenuFrame&& !audio)return
  previousMenuFrame=true
- if(ending){kitchen.tick(0);laundry.tick(0);return}
+ if(ending){kitchen.tick(0);laundry.tick(0);cidade.shopWash?.tick(0);return}
  ciclo.update()
  tickLife(mode==='play'?Math.min(realDt,.25):0,now)
+ if(mode==='play')cidade.tick(dt)
+ if(cidade.active&&mode!=='inspect'){cidade.frame(dt,now);return}
  if(mode==='inspect'){
  if(refreshBackdrop)captureRoom()
  const t=T.MathUtils.clamp((now-openedAt)/230,0,1)
@@ -187,7 +195,7 @@ function frame(now){
  eye.position.z=4.28/Math.min(1,eye.aspect)/zoom/pop
  indoors.value=0;renderer.render(studio,eye);indoors.value=1;return
  }
- if(mode==='play'){if(!seated&&!focusTask){updateLook(dt);move(dt)}else resetLook();updateExtra(seated?realDt:dt)}
+ if(mode==='play'&&!cidade.modal){if(!seated&&!focusTask){updateLook(dt);move(dt)}else resetLook();updateExtra(seated?realDt:dt)}
  cam.rotation.set(pitch,yaw,0,'YXZ')
  if(mode==='play'){
  let current=cam.position.x>18?'Elevador':cam.position.x>12?'Hall · 18º andar':area(cam.position.x,cam.position.z)
@@ -200,12 +208,14 @@ function frame(now){
  }
  $('hint').style.top=seated?'4%':g===laundry.key?'75%':'55%'
  if(seated)$('hint').textContent=magazine.hint('W　·　Levantar')
+ if(cam.position.x>18.45)$('hint').textContent=magazine.hint('E')+' · '+tr('Escolher andar')
+ else if(!g&&!seated&&!focusTask)$('hint').textContent=''
  }
  birds.forEach((g,i)=>{g.position.x=((now*.0018+i*1.4)%60)-20;g.children.forEach((m,k)=>m.rotation.z=(k?1:-1)*(.25+.38*Math.sin(now*.005+i)))})
  animateRoom(now)
  updateMirror()
  ciclo.render()
- if(mode==='play'&&!seated&&!focusTask)relogio.draw(realDt,now)
+ if(mode==='play'&&!cidade.modal&&!seated&&!focusTask)relogio.draw(realDt,now)
  if(mode==='play'&&seated)drawReading()
  if(mode==='play'&&focusTask==='tv')drawRemote()
  if(mode==='play'&&focusTask==='phone')phone.draw(now)

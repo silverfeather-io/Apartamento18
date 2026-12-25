@@ -41,6 +41,8 @@ A porta da geladeira verifica a área de movimento e espera quando o jogador blo
 
 A sequência passa por cesto, transporte, carregada, lavagem, fim e roupas limpas. O ciclo dura 32 segundos e inclui enchimento, lavagem, drenagem, centrifugação e finalização.
 
+Na Lavanderia Nuvem, as oito lavadoras usam o mesmo modelo, o mesmo ciclo e a mesma câmera da unidade doméstica. O cesto coletivo permite pegar uma nova carga enquanto outra máquina está ocupada. O jogador leva uma carga por vez. A lavanderia do apartamento conserva seu próprio cesto e seu estado.
+
 O tambor usa malhas deformáveis para roupas e uma aproximação da superfície da água. O visor mostra a fase e o tempo restante. O vidro usa um shader para representar gotas, refração e espuma. O som do motor acompanha a velocidade e a distância. Durante a lavagem, a câmera pode aproximar o visor. Ao concluir, retire as roupas e devolva ao cesto.
 
 ## Celular
@@ -61,7 +63,7 @@ A cotação usa uma consulta HTTPS à CoinLore. O código valida símbolo, ident
 
 ## Porta e elevador
 
-A porta 18 gira pela dobradiça e verifica a posição do jogador antes de fechar. As demais portas do hall são cenográficas. O botão do elevador abre a cabine. Entrar nela mostra a despedida. Voltar para casa recarrega o HTML.
+A porta 18 gira pela dobradiça e verifica a posição do jogador antes de fechar. As demais portas do hall são cenográficas. O botão do elevador abre a cabine. A cabine oferece térreo e 18º andar. A viagem preserva os objetos e o ciclo de luz. O menu de pausa permite encerrar e voltar para casa com a sessão reiniciada.
 
 ## Tempo e pausa
 

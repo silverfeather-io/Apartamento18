@@ -72,8 +72,10 @@ function art(x,y,z,a,w,h,k=0){
  panel(0,0,.029,w-.06,h-.06,mat)
  })
 }
-function rug(x,z,w,d,c){
+function rug(x,z,w,d,c,woven=false){
  b(x,.014,z,w,.022,d,c,.01)
+ // A estampa dos tapetes da sala e do quarto já está em arte.js.
+ if(woven)return
  for(let s of [-1,1])for(let j=0;j<3;j++)b(x,.026,z+s*(d/2-.09-j*.048),w,.002,.016,iv)
  for(let i=-4;i<=4;i++){let q=b(x+i*w/10,.027,z,.12,.002,.12,iv);q.rotation.y=.785}
 }
@@ -92,7 +94,7 @@ function shelves(x,z,a){
  block(x,z,.4,1.2)
 }
 // Sala
-rug(2.77,2.1,2.82,2.36,0xbe674a)
+rug(2.77,2.1,2.82,2.36,0xbe674a,true)
 block(.72,2.58,1.1,2.35)
 const sofa=group(0,0,.30,0,()=>{
 b(.73,.25,2.28,1.04,.35,2.32,sage,.11);b(.3,.6,2.28,.31,.91,2.32,0x51766e,.12)
@@ -226,7 +228,7 @@ b(2.21,.53,7.22,.62,.14,.56,red,.068);b(2.21,.85,6.97,.59,.62,.11,red,.054)
 for(let i=0;i<5;i++)rod([2.21,.13,7.22],[2.21+.365*Math.sin(i*1.257),.048,7.22+.365*Math.cos(i*1.257)],.031,dark)
 pot(.74,0,6.06,1.5,'Folhagem','Tem uma folha nova a cada projeto que termino.');block(.74,6.06,.46,.46)
 // Dormitório
-rug(6.22,7.38,3.03,2.79,0x537878)
+rug(6.22,7.38,3.03,2.79,0x537878,true)
 block(6.27,7.8,1.92,2.21)
 b(6.27,.245,7.8,1.92,.36,2.21,wal,.064);b(6.27,.77,8.8,2.01,1.31,.17,oak,.074)
 b(6.27,.54,7.76,1.86,.32,2.08,iv,.129);b(6.27,.664,7.39,1.95,.27,1.54,0x99b9aa,.126)
