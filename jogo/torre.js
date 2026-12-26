@@ -83,6 +83,7 @@ function torreAurora(){
    box(g,0x284d59,0,1.41,0,1.42,2.76,.013).material=glass
    return g
   })
+  conjunto.traverse(o=>o.layers.set(1))
   return ()=>{
    const perto=Math.hypot(...local())<60
    protecoes.forEach((par,j)=>par.forEach((o,k)=>{

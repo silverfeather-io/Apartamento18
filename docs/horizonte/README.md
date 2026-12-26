@@ -49,6 +49,8 @@ Os intervalos são longos de propósito. Um trecho leva **4 min 10 s**, a parada
 
 ## Torre Aurora
 
+[Desempenho da subida, precisão da vista e medições no Safari](torre/README.md)
+
 Do lobby, vá à direita pela calçada, passe pelo Ateliê de Linho e atravesse para a próxima quadra. Entre no vão central entre as fachadas, no ponto **T1**. Pressione **E** para chamar a cabine, espere as portas abrirem, caminhe para dentro e pressione **E** para partir. Durante a viagem você pode caminhar na cabine e olhar em qualquer direção. Depois de 180 s de movimento, aguarde a abertura completa. Caminhe até os balcões ou percorra o anel junto ao vidro. Entre de novo na cabine e use **E** para descer. O café e o restaurante são espaços de visita. Cardápios e pagamentos permanecem em aberto.
 
 ![Entrada pelo pátio](horizonte-torre.jpg)
@@ -114,6 +116,8 @@ node cidade/validar-portas.cjs
 node cidade/validar-profundidade.cjs
 node jogo/teste-safari.cjs
 node jogo/teste-safari.cjs --biblioteca
+node jogo/teste-safari.cjs --torre
+node jogo/teste-safari.cjs --torre --retina
 ```
 
 O roteiro visual abre uma cópia temporária no Safari e informa a pasta das capturas. Para escolher outra pasta, defina a variável `AP18_SHOTS`. [Método, resultados no Safari e imagens comparativas](acabamentos/README.md).

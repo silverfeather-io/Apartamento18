@@ -35,6 +35,45 @@ async function construirCidade(plan){
  Object.assign(key.shadow.camera,{left:-52,right:52,top:52,bottom:-52,near:1,far:240})
  key.shadow.camera.updateProjectionMatrix()
  key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.00028;key.shadow.normalBias=.034
+ // A torre ocupa a camada 1. Na rua uma única câmera vê as duas camadas.
+ // No alto, dois intervalos de profundidade compartilham o mesmo alvo MSAA.
+ const fundo=new T.PerspectiveCamera(),frente=new T.PerspectiveCamera()
+ const panorama=new T.ArrayCamera([fundo,frente])
+ // Em telas de alta densidade o custo do HDR e do MSAA pode dominar a
+ // geometria. Só diminuir o alvo interno se a subida ficar abaixo de 54 FPS.
+ // Segurar a escolha até o térreo evita alternância de nitidez e realocações.
+ let quadro=0,tempoVista=0,amostras=0,limite=Infinity
+ function limitePanorama(now,alto){
+  const dt=now-quadro
+  quadro=now
+  if(!alto||dt<=0||dt>100){
+   amostras=tempoVista=0
+   if(!alto)limite=Infinity
+  }else if(limite===Infinity){
+   tempoVista+=dt
+   if(++amostras===36){
+    if(tempoVista>36000/54)limite=3000000
+    tempoVista=amostras=0
+   }
+  }
+  return limite
+ }
+ function visor(){
+  if(cam.position.y<=17)return cam
+  cam.updateMatrixWorld()
+  panorama.copy(cam,false)
+  fundo.copy(cam,false);fundo.layers.set(0)
+  // Distância conservadora até a cidade, mesmo olhando de lado na cabine.
+  fundo.near=Math.min(12,(cam.position.y-10)*.12)
+  fundo.updateProjectionMatrix()
+  frente.copy(cam,false);frente.layers.set(1)
+  // Mapeia o Z da torre de [-w,w] para [-w,0]. Cabine e mirante à frente
+  // do panorama sem apagar os detalhes junto ao vidro nem resolver o MSAA duas vezes.
+  const m=frente.projectionMatrix.elements
+  m[10]=(m[10]+1)*.5;m[14]*=.5
+  frente.projectionMatrixInverse.copy(frente.projectionMatrix).invert()
+  return panorama
+ }
  const t={value:0},ao=print(4096,2048,g=>{
   g.fillStyle='white';g.fillRect(0,0,4096,2048);g.scale(4096/1040,2048/468)
   for(const [x,z,w,d,k] of plan.blocks){
@@ -152,8 +191,15 @@ async function construirCidade(plan){
     scratch.position.set(x,y,z);scratch.rotation.y=a;scratch.scale.setScalar(s);scratch.updateMatrix()
     return scratch.matrix.clone()
    })
-   m.frustumCulled=false
-   instances.push({m,matrices,list,lod:o.lod})
+   let farMesh
+   if(o.distante){
+    farMesh=new T.InstancedMesh(await unpack(o.distante),mat,list.length)
+    farMesh.name=name+' · panorama'
+    farMesh.receiveShadow=true
+    farMesh.visible=false
+    scene.add(farMesh)
+   }
+   instances.push({m,farMesh,matrices,list,lod:o.lod})
   }else{
    const [x,y,z,a,s]=list[0];m.position.set(x,y,z);m.rotation.y=a;m.scale.setScalar(s)
    if(name==='Porcelana'){props[name]=m;return}
@@ -206,7 +252,15 @@ async function construirCidade(plan){
   m.position.set(x-(tall?1.15*sin(a):0),tall?6.8:3.69,z-(tall?1.15*cos(a):0));m.scale.setScalar(3.7)
   scene.add(m);sprites.push(m)
  }
- let lastX=-1e4,lastZ=-1e4,lastSun=-1,high=false
+ let lastX=-1e4,lastZ=-1e4,lastY=0,lastSun=-1,high=false
+ function atualizarInstancias(m,n){
+  m.count=n;m.visible=n>0
+  if(!n)return
+  m.instanceMatrix.needsUpdate=true
+  // O conjunto ativo muda com o percurso. Uma esfera antiga poderia ocultar
+  // árvores de outra quadra quando o jogador sai da torre.
+  m.computeBoundingSphere()
+ }
  // Vapor sobe em espiral, ancorado na xícara do balcão ou da mesa.
  const steam=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({color:0xffeadb,opacity:.085,transparent:true,size:.033,depthWrite:false}))
  const steamPos=new T.BufferAttribute(new Float32Array(90),3)
@@ -226,9 +280,9 @@ async function construirCidade(plan){
   const {x,y,z}=cam.position,aerial=y>9
   devices.visible=shopWash.bin.position.distanceTo(cam.position)<54
   t.value=$('reduce').checked?0:now*.001
-  const moved=Math.hypot(x-lastX,z-lastZ)>2||high!==aerial
+  const moved=Math.hypot(x-lastX,z-lastZ)>2||high!==aerial||(aerial&&Math.abs(y-lastY)>3)
   if(moved){
-   high=aerial;lastX=x;lastZ=z
+   high=aerial;lastX=x;lastY=y;lastZ=z
    // Descarte com histerese, sem refazer os detalhes a cada passo na borda.
    for(let i=parts.length-1;i>=0;i--){
     const p=parts[i]
@@ -240,13 +294,21 @@ async function construirCidade(plan){
    for(const p of detail)if(!aerial&&!p.loaded&&Math.hypot(p.x-x,p.z-z)<87){
     p.loaded=true;add(p.name,p.o).catch(e=>{p.loaded=false;console.error(e)})
    }
-   for(const {m,matrices,list,lod}of instances){
-    let j=0
-    for(let i=0;i<list.length;i++)if((aerial&&lod===1)||Math.hypot(list[i][0]-x,list[i][2]-z)<(lod===1?225:72))m.setMatrixAt(j++,matrices[i])
-    m.count=j;m.visible=j>0;m.instanceMatrix.needsUpdate=true
+   for(const {m,farMesh,matrices,list,lod}of instances){
+    let j=0,k=0
+    for(let i=0;i<list.length;i++){
+     const [a,b,c,,s]=list[i],d2=(a-x)**2+(c-z)**2
+     if(aerial&&farMesh){
+      // Distância ao centro da copa. Cada árvore ou poste só entra num lote.
+      if(d2+(b+5*s-y)**2>(105*s)**2)farMesh.setMatrixAt(k++,matrices[i])
+      else m.setMatrixAt(j++,matrices[i])
+     }else if(d2+(aerial?(b-y)**2:0)<(lod===1?225:72)**2)m.setMatrixAt(j++,matrices[i])
+    }
+    atualizarInstancias(m,j)
+    if(farMesh)atualizarInstancias(farMesh,k)
    }
-   for(const m of labels)m.visible=Math.hypot(m.position.x-x,m.position.z-z)<47
-   for(const m of sprites)m.visible=Math.hypot(m.position.x-x,m.position.z-z)<104
+   for(const m of labels)m.visible=m.position.distanceToSquared(cam.position)<47**2
+   for(const m of sprites)m.visible=m.position.distanceToSquared(cam.position)<104**2
   }
   for(const p of parts)p.m.visible=p.fixed||(aerial&&!p.lod)||Math.hypot(x-p.x,z-p.z)<(p.lod?(aerial?0:68):355)
   scene.fog.color.copy(world.fog.color);scene.fog.density=T.MathUtils.lerp(.0059,.00036,T.MathUtils.smoothstep(y,3,62))
@@ -281,7 +343,7 @@ async function construirCidade(plan){
   }
   // Materiais domésticos compartilhados não devem receber o recorte solar da sala na rua.
   indoors.value=0
-  try{ciclo.render(scene,1-abrigo)}finally{indoors.value=1}
+  try{ciclo.render(scene,1-abrigo,visor(),limitePanorama(now,aerial))}finally{indoors.value=1}
  }
  // Prévia usa a própria malha exposta na arara, sem duplicar a geometria.
  const fitting=new T.Scene(),portrait=new T.PerspectiveCamera(38,1,.05,4)

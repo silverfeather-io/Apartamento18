@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http')
 const {execFile}=require('node:child_process'),{randomUUID}=require('node:crypto')
 const jogo=process.env.AP18_BUILD||path.resolve(__dirname,'../Apartamento 18.html')
 const livros=process.argv.includes('--biblioteca')
-const teste=livros?'biblioteca':'acabamentos'
+const teste=livros?'biblioteca':process.argv.includes('--torre')?'torre':'acabamentos'
 const anterior=!livros&&process.env.AP18_ANTES
 const pasta=process.env.AP18_SHOTS||fs.mkdtempSync(path.join(require('node:os').tmpdir(),'ap18-safari-'))
 const destinos=anterior?[path.join(pasta,'depois'),path.join(pasta,'antes')]:[pasta]
@@ -17,7 +17,7 @@ const script=`<script>
  try{
   ${require('./teste-caminho.cjs')}
   const fotos={}
-  const resultado=await (${require('./teste-'+teste+'.cjs').toString()})(fotos)
+  const resultado=await (${require('./teste-'+teste+'.cjs').toString()})(fotos,${process.argv.includes('--retina')})
   await postar({resultado,fotos})
   if(${!!anterior}&&!location.pathname.endsWith('/antes')){
    location.replace(location.pathname+'/antes')

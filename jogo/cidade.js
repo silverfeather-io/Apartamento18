@@ -58,6 +58,8 @@ const cidade=(()=>{
   if(!trip.loaded||trip.time<($('reduce').checked?.15:1.55))return
   reader.stand()
   outdoor=trip.toCity;trip=null
+  if(outdoor)cam.layers.enable(1)
+  else cam.layers.disable(1)
   cam.near=outdoor?.13:.025;cam.far=outdoor?620:340;cam.updateProjectionMatrix()
   if(outdoor){cam.position.set(cx,1.61,cz+8.69);yaw=0}
   else{cam.position.set(19.11,1.57,4.6);yaw=pi/2;liftTarget=liftAmount=1}

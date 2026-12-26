@@ -1,0 +1,88 @@
+{
+  "safari": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Safari/605.1.15",
+  "tela": [
+    2880,
+    1620
+  ],
+  "percurso": [
+    {
+      "nome": "rua",
+      "y": 1.61,
+      "resolucao": [
+        2880,
+        1620
+      ],
+      "fps": 24.9,
+      "p95": 122,
+      "draw": 76,
+      "tris": 480428,
+      "oculto": false
+    },
+    {
+      "nome": "inicio",
+      "y": 11.84,
+      "resolucao": [
+        2880,
+        1620
+      ],
+      "fps": 37.1,
+      "p95": 44,
+      "draw": 76,
+      "tris": 1165846,
+      "oculto": false
+    },
+    {
+      "nome": "meio",
+      "y": 91.61,
+      "resolucao": [
+        2880,
+        1620
+      ],
+      "fps": 31.3,
+      "p95": 51,
+      "draw": 80,
+      "tris": 1166370,
+      "oculto": false
+    },
+    {
+      "nome": "oeste",
+      "y": 122.29,
+      "resolucao": [
+        2880,
+        1620
+      ],
+      "fps": 32.9,
+      "p95": 87,
+      "draw": 140,
+      "tris": 1263830,
+      "oculto": false
+    },
+    {
+      "nome": "alto",
+      "y": 161.16,
+      "resolucao": [
+        2880,
+        1620
+      ],
+      "fps": 37.6,
+      "p95": 34,
+      "draw": 197,
+      "tris": 1155356,
+      "oculto": false
+    },
+    {
+      "nome": "mirante",
+      "y": 181.61,
+      "resolucao": [
+        2880,
+        1620
+      ],
+      "fps": 36,
+      "p95": 33,
+      "draw": 129,
+      "tris": 1322032,
+      "oculto": false
+    }
+  ],
+  "volta": true
+}

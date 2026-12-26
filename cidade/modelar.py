@@ -15,5 +15,6 @@ for screen in bpy.data.screens:
    space=area.spaces.active;space.clip_end=4000;space.shading.color_type='MATERIAL'
    space.region_3d.view_location=(510,-252,6);space.region_3d.view_distance=55
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'Santa Aurora.blend'),compress=True)
+build('distancia.py')
 (root.parent/'jogo'/'malhas.js').write_text('/* Gerado em Blender por cidade/modelar.py */\nconst plantaV3='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n')
 print('Blender:',len(bpy.data.meshes),'meshes,',len(scene.objects),'objects,',len(data['blocks']),'colliders',flush=True)
