@@ -90,6 +90,7 @@ const magazine=(()=>{
  function options(open){
   $('settings').hidden=!open;$('cover').hidden=open;$('brand').hidden=open
   page(tabs[0]);schedule()
+  $('language').querySelector('p').textContent=tr(cidade.active?'Na cidade, o idioma muda sem reiniciar.':'A troca de idioma reinicia a sessão.')
   if(open)tabs[0].focus();else $('options').focus()
  }
  $('options').onclick=()=>options(true);$('back').onclick=()=>options(false)
@@ -131,5 +132,11 @@ const magazine=(()=>{
   },reduce.checked?2500:2100)
  }
  begin()
- return {key,logical,hint,schedule,get ready(){return ready},get index(){return index}}
+ function translate(){
+  languageSelect.value=idioma.lang;drawKeys();show(index)
+  $('language').querySelector('p').textContent=tr('Na cidade, o idioma muda sem reiniciar.')
+  $('start').textContent=tr('Continuar　→');$('stop').textContent=tr(paused?'Retomar':'Pausar')
+  names.forEach((s,i)=>$('dots').children[i].setAttribute('aria-label',tr(s)))
+ }
+ return {key,logical,hint,schedule,translate,get ready(){return ready},get index(){return index}}
 })()

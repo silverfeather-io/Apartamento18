@@ -23,3 +23,7 @@ Marca original Silver Feather Studios fornecida pelo estúdio. As quatro fotogra
 ## Relógio e ciclo de luz
 
 A consulta de horas adapta a malha da mão de David Fischer, sob a mesma licença CC BY 4.0. O pulso foi espelhado e ajustado para a pose de consulta. O modelo Alvorada foi criado no Blender para o jogo. A pulseira, o mostrador, o céu, a lua e as estrelas usam texturas geradas em código.
+
+## Biblioteca do parque
+
+Dez clássicos na língua original, com textos de Machado de Assis, Lewis Carroll, Jane Austen, Aluísio Azevedo, Mary Shelley, Raul Pompeia, H. G. Wells, José de Alencar e Robert Louis Stevenson. [Fichas das transcrições, origens e critérios editoriais](../docs/horizonte/biblioteca/README.md). As vinhetas das capas e os dois contos de Aurora são originais do jogo.

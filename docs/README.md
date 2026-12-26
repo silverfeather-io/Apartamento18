@@ -30,4 +30,4 @@ Esta documentação descreve a versão dos fontes presente no repositório. Os r
 
 ## Onde começar
 
-Abra o arquivo [Apartamento 18.html](../Apartamento%2018.html) no Chrome ou Edge para jogar. Para editar, consulte a pasta jogo e as instruções de desenvolvimento. O HTML distribuído incorpora os scripts e as imagens utilizadas pelo menu.
+Abra o arquivo [Apartamento 18.html](../Apartamento%2018.html) no Safari do Mac para jogar. Para editar, consulte a pasta jogo e as instruções de desenvolvimento. O HTML distribuído incorpora os scripts e as imagens utilizadas pelo menu.

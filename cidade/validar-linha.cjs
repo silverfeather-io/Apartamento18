@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
+const read=name=>fs.readFileSync(__dirname+'/../jogo/'+name+'.js','utf8')
+const make=vm.runInNewContext(read('horizonte')+read('linha')+';linhaPalmeiras',{T:{MathUtils:{clamp:(x,l,h)=>Math.max(l,Math.min(h,x))}}})
+const l=make(),[a,b]=l.trens
+assert.equal(l.tempo,250);assert.equal(l.meio,640);assert.equal(l.ciclo,1280)
+assert.equal(l.painel(1,-1).segundos,250)
+l.passo(10);assert.equal(a.x,50)
+l.passo(230);assert.equal(a.x,2350)
+l.passo(10);assert.equal(a.x,2400);assert.equal(b.x,2400);assert.equal(a.z,-b.z)
+l.passo(2);assert(a.embarque&&b.embarque)
+l.passo(18);assert(!a.aberto&&!b.aberto)
+l.passo(250);assert.equal(a.x,4800);assert.equal(b.x,0)
+l.passo(21);assert.equal(l.chaves[2].dono,a.id);assert(!l.autorizar(b,2,false))
+l.passo(29);assert(!l.autorizar(a,2,true))
+l.passo(10);assert.equal(a.x,4956);assert.equal(b.x,-156)
+l.passo(42);assert(a.embarque&&b.embarque&&a.z<0&&b.z>0);assert.equal(l.chaves[2].dono,null)
+l.passo(18);assert.equal(a.t,640);assert.equal(b.t,0)
+const test=make()
+test.chaves[2].confirmada=false;test.passo(550)
+assert(test.trens[0].retido&&test.trens[0].x===4800&&test.trens[0].atraso===10)
+test.chaves[2].confirmada=true;test.passo(40);test.chaves[2].confirmada=false
+test.passo(20);assert(test.trens[0].retido&&test.trens[0].x===4956)
+test.chaves[2].confirmada=true;test.passo(60);assert(test.trens[0].x<4800)
+let volta=make()
+for(let i=0;i<1280*60*2;i++){
+ const [a,b]=volta.trens
+ assert.equal(a.carros.length+b.carros.length,6)
+ assert(Math.abs(Math.abs(a.t-b.t)-640)<1e-6)
+ assert(Math.abs(a.x-b.x)>56||Math.abs(a.z-b.z)>3.1)
+ for(const t of [a,b])if(t.porta>0)assert(t.estacao>=0&&t.x===t.estacao*2400&&Math.abs(t.z)===l.via)
+ volta.passo(1/60)
+}
+console.log('2 ciclos a 60 Hz, 2 × 3 carros, M2, portas, chaves, atraso e retomada OK')

@@ -99,5 +99,43 @@ body.phone #activity{font-size:clamp(12px,1.7vh,16px);bottom:1%;padding:6px 16px
 #visit canvas.shirt{display:block;margin:auto;width:min(100%,36vh,330px)}
 #visit article:has(.shirt){width:min(94vw,510px)}
 #menu #finish{font-size:15px;margin-left:8px}
+#reader{position:fixed;z-index:2;bottom:4.5vh;left:50%;transform:translateX(-50%);width:min(65vh,92vw,550px);aspect-ratio:13/18;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;border:clamp(9px,1.9vh,20px) solid #20282a;outline:2px solid #60615d;border-radius:3vh;background:linear-gradient(115deg,#fffdf2,#e8e7db);color:#202926;box-shadow:inset 1px 2px 7px #23272466,2px 5px #111819,0 16px 54px #112c2e80;--ink:#1b5045;--line:1px solid #21433b63}
+#reader.closed{width:min(35vh,85vw);transform:translateX(-50%) perspective(80vh) rotateX(8deg)}
+#reader>*{margin:0 5.5cqw;flex:none}
+#reader :is(button,select){min-width:0;box-shadow:none;transform:none;color:var(--ink);border:0;background:transparent;border-radius:1.1cqw;font:600 3.25cqw/1.2 system-ui,sans-serif;padding:1.4cqw;letter-spacing:0;text-transform:none;cursor:pointer;transition:none}
+#reader button:enabled:hover,#reader :is(button,select):focus-visible{background:#29574b13;color:#834119}
+#reader button:disabled{color:#757770;cursor:default;opacity:.65}
+#reader :is(header,footer,nav,.shelves){display:flex;align-items:center;justify-content:space-between;gap:1cqw;font:600 3.3cqw/1.3 system-ui,sans-serif}
+#reader header{height:11cqw;border-bottom:var(--line);color:var(--ink);letter-spacing:.15em}
+#reader footer{height:9cqw;border-top:var(--line);justify-content:space-around}
+#reader h2{font:normal 5.6cqw/1.12 Georgia,serif;letter-spacing:-.025em}
+#reader.closed h2,#reader.closed strong{text-align:center}
+#reader.closed strong{font:24cqw Georgia}
+#reader small{font:500 3.15cqw/1.35 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+#reader .shelves{gap:2cqw}
+#reader .shelves button{flex:1;text-align:center;padding:2cqw .5cqw;border:1px solid var(--ink)}
+#reader .shelves [aria-pressed=true]{color:#fffdf2;background:var(--ink)}
+#reader .titleRow{width:100%;height:35cqw;display:flex;align-items:center;padding:1cqw 0;gap:4cqw;color:#202926}
+#reader .titleRow+.titleRow{border-top:var(--line);border-radius:0}
+#reader .jacket{flex:none;width:18cqw;aspect-ratio:2/3;box-shadow:inset 1cqw 0 #0003,0 .5cqw 1cqw #27302d33;border-radius:.4cqw;color:#f6dda3}
+#reader .jacket svg{display:block;width:100%}
+#reader .meta{display:flex;flex-direction:column;gap:1cqw;min-width:0}
+#reader .meta strong{font:normal 5.2cqw/1.08 Georgia,serif;letter-spacing:-.026em}
+#reader .meta small{font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:2.9cqw;color:var(--ink)}
+#reader .meta em{font:italic 3.7cqw/1.17 Georgia,serif}
+#reader .meta b{color:var(--ink);font:600 3cqw/1.35 system-ui,sans-serif}
+#reader .guide{text-align:center;color:#425349}
+#reader nav{height:10cqw}
+#reader nav button{border:1px solid;padding:1.6cqw}
+#reader output{font-variant-numeric:tabular-nums;white-space:nowrap}
+#reader .fonts button{font-size:4cqw;min-width:11cqw;text-align:center}
+#reader .byline{height:17cqw;display:flex;justify-content:center;flex-direction:column;gap:1cqw}
+#reader .byline h2{font-size:4.8cqw}
+#reader .byline small{color:#415a4d}
+#reader select{height:8cqw;border:var(--line);padding:1cqw;max-width:89cqw;text-overflow:ellipsis}
+#reader p{height:77cqw;margin-block:1.4cqw;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;font:4cqw/1.35 Georgia,serif;letter-spacing:0}
+#reader input[type=range]{height:4cqw;cursor:pointer;accent-color:var(--ink)}
+#reader .session{position:absolute;top:100%;left:0;right:0;margin-top:2.5vh;background:#20282a;color:white;text-align:center;border-radius:1cqw}
+.parkRead #hud{visibility:hidden}
 </style><section id=visit hidden><article></article></section>
-<script src=malhas.js></script><script src=percurso.js></script><script src=urbano.js></script><script src=cidade.js></script><script src=jogo.js></script><script src=menu.js></script><!-- First Person hands rigged © David Fischer, CC BY. https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db | https://creativecommons.org/licenses/by/4.0/ | Malha recortada, espelhada e posada para leitura, relógio e atividades. --></body></html>
+<script src=malhas.js></script><script src=percurso.js></script><script src=urbano.js></script><script src=horizonte.js></script><script src=classicos.js></script><script src=biblioteca.js></script><script src=pecas.js></script><script src=linha.js></script><script src=mobilidade.js></script><script src=acessos.js></script><script src=torre.js></script><script src=cenografia.js></script><script src=transporte.js></script><script src=cidade.js></script><script src=jogo.js></script><script src=menu.js></script><!-- First Person hands rigged © David Fischer, CC BY. https://sketchfab.com/3d-models/first-person-hands-rigged-547a45535f0c4fe787948f7a7a6a88db | https://creativecommons.org/licenses/by/4.0/ | Malha recortada, espelhada e posada para leitura, relógio e atividades. --></body></html>

@@ -2,7 +2,7 @@
 
 Silver Feather Studios | Exploração em primeira pessoa para PC
 
-Abra **Apartamento 18.html** no Chrome ou Edge com WebGL 2. O arquivo contém todo o jogo e funciona offline. Para editar as cenas, abra jogo/index.html com os arquivos vizinhos na mesma pasta.
+Abra **Apartamento 18.html** no Safari do Mac com WebGL 2. O arquivo contém todo o jogo e funciona offline. Para editar as cenas, abra jogo/index.html com os arquivos vizinhos na mesma pasta.
 
 ![Manhã na sala](sala.jpg)
 
@@ -23,7 +23,7 @@ Durante a exploração, **T** levanta ou baixa o pulso esquerdo. A ação aceita
 
 - `ciclo.js` sincroniza o céu, a cidade, a direção da luz, a neblina, o brilho e as sombras. O recorte da janela e a luz das luminárias ficam em `casa.js`.
 - `relogio.js` monta o modelo, posiciona a mão e desenha a hora no mostrador. `alvorada.js` já contém a geometria necessária para jogar sem rede. Para atualizar a malha após uma nova exportação do Blender com a mesma estrutura, execute `node preparar-relogio.cjs caminho/Alvorada.glb` antes de gerar o HTML.
-- `node teste.cjs --ciclo` simula o tempo no Chrome e verifica o mostrador, pausas, iluminação, leitura, idiomas e migração de atalhos em um perfil temporário.
+- O teste histórico de ciclo verificou o mostrador, pausas, iluminação, leitura, idiomas e migração de atalhos em um perfil temporário.
 
 ## Atividades
 
@@ -31,14 +31,14 @@ Veja os [controles completos](../README.md). atividades.js faz a seleção conte
 
 ## Edição e dependências
 
-Rode os comandos abaixo dentro de jogo com Node 22. O script teste.cjs usa um perfil temporário do Chrome no macOS, Windows ou Linux. Defina CHROME_PATH se o executável estiver fora do caminho padrão. Os testes de captura atualizam as imagens locais.
+Dentro de `jogo/`, com Node 22, gere o HTML e rode a [verificação dos batentes e do metrô no Safari](../docs/horizonte/acabamentos/README.md).
 
-```
+```sh
 node build.cjs
-node teste.cjs
-node teste.cjs --atividades
-node teste-revisao.cjs
+node teste-safari.cjs
 ```
+
+Os roteiros antigos `teste.cjs` e `teste-revisao.cjs` dependem de outro navegador e ficam fora dos testes no Mac. A nova verificação cobre apenas o percurso e os enquadramentos descritos no relatório.
 
 | Arquivo | Conteúdo |
 | --- | --- |
@@ -59,7 +59,7 @@ Os 55 GLBs em ../assets/modelos são referências da publicação fc2c098, inclu
 
 ## Celular no banheiro
 
-Em jogo/, execute `node build.cjs` e depois `node teste.cjs --celular`. Abra o HTML na pasta superior. Mire o vaso e use E. Clique nos aplicativos e em Início. E ou W levanta na tela inicial. Esc pausa. O celular da mesa continua disponível para inspeção.
+Em jogo/, execute `node build.cjs`. Abra o HTML da pasta superior no Safari. Mire o vaso e use E. Clique nos aplicativos e em Início. E ou W levanta na tela inicial. Esc pausa. O celular da mesa continua disponível para inspeção.
 
 celular.js controla modelo, pose, câmera e projeção dos cliques. aplicativos.js desenha a tela e mantém o estado em memória. Mural e Mesa são simulações locais sem autenticação ou pagamentos.
 
@@ -67,7 +67,7 @@ Apenas Bitcoin usa internet. Ao abrir ou atualizar, consulta [CoinLore](https://
 
 ## Chat e geladeira
 
-Em jogo/, rode `node build.cjs`, `node teste.cjs --celular --chat` e `node teste.cjs --atividades`. O Chat usa uma árvore de diálogo local em aplicativos.js. celular.js avança a contagem durante a pose ativa e reinicia o tempo ao levantar. Clique no aviso ou em Chat e escolha uma resposta. Início volta ao celular. E ou W levanta na tela inicial. A sessão termina ao recarregar o HTML.
+Após gerar o HTML, abra o jogo no Safari. O Chat usa uma árvore de diálogo local em aplicativos.js. celular.js avança a contagem durante a pose ativa e reinicia o tempo ao levantar. Clique no aviso ou em Chat e escolha uma resposta. Início volta ao celular. E ou W levanta na tela inicial. A sessão termina ao recarregar o HTML.
 
 Em cozinha.js, E na bandeja confirma o ingrediente e solicita o fechamento. O movimento verifica a distância do jogador ao arco percorrido pela porta em cada quadro. Saia do caminho para retomar automaticamente.
 
@@ -75,10 +75,10 @@ Em cozinha.js, E na bandeja confirma o ingrediente e solicita o fechamento. O mo
 
 maoscozinha.js cria as poses para apoiar o prato e a tigela, segurar o talher e lavar cada peça. refeicao.js coordena os gestos e gera as louças, comida, utensílios, água, queimador e sons contínuos. cozinha.js coordena os estados de preparo, prato servido e prato sujo. O modelo fica disponível para I apenas quando servido. E come ou lava conforme o estado. A próxima receita fica disponível depois da lavagem.
 
-Na pasta jogo/, execute `node build.cjs` e `node teste.cjs --atividades`. A captura preparo.jpg registra o queimador. sopa.jpg, macarrao.jpg e louca.jpg registram a pose em primeira pessoa.
+Na pasta jogo/, execute `node build.cjs` e confira as duas refeições e a lavagem no Safari. A captura preparo.jpg registra o queimador. sopa.jpg, macarrao.jpg e louca.jpg registram a pose em primeira pessoa.
 
 ## Menu Revista e abertura
 
 O index.html referencia o PNG original em ../referencias/silver-feather-logo.png e as fotos locais. menu.js contém a navegação, o temporizador de 7 segundos, a configuração e o mapa de teclas. O navegador salva as escolhas em ap18-preferencias. As teclas de ação também valem para leitura, TV, celular e computador. Esc é reservado. O volume geral controla os dois canais do Web Audio.
 
-Execute `node build.cjs` em jogo/ para incorporar scripts e imagens no HTML independente. Para atualizar as fotos depois de mudar o apartamento, faça um primeiro build, execute `node teste.cjs --fotos` e reconstrua o HTML. Esse modo sobrescreve somente sala.jpg, cozinha.jpg, quarto.jpg e escritorio.jpg a partir do jogo sem HUD. A regressão normal preserva as fotos. Use `node teste.cjs --menu` para verificar a abertura e as opções.
+Execute `node build.cjs` em jogo/ para incorporar scripts e imagens no HTML independente. Para atualizar as fotos, capture a cena sem HUD no Safari e substitua sala.jpg, cozinha.jpg, quarto.jpg e escritorio.jpg. Reconstrua o HTML e confira a abertura e as opções no Safari.

@@ -15,6 +15,14 @@ async function run(){
  await send('Runtime.enable');await send('Page.enable')
  if(process.argv.includes('--fotos'))await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false})
  await send('Page.navigate',{url:require('url').pathToFileURL(path.resolve('../Apartamento 18.html')).href})
+ if(process.argv.includes('--profundidade')){
+  await require('./teste-profundidade.cjs')({js,send,sleep,snap})
+  await send('Browser.close');ws.close();return
+ }
+ if(process.argv.includes('--horizonte')){
+  await require('./teste-horizonte.cjs')({js,send,sleep,snap})
+  await send('Browser.close');ws.close();return
+ }
  if(process.argv.includes('--exportar-nuvem')){
   await require('./modelos-nuvem.cjs')(js,sleep)
   await send('Browser.close');ws.close();return

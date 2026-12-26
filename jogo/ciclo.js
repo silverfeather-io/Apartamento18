@@ -201,7 +201,7 @@ const ciclo=(()=>{
   uniforms.source.value=source.texture;uniforms.stepUV.value.set(x/source.width,y/source.height)
   quad.material=material;renderer.setRenderTarget(target);renderer.render(quad,ortho)
  }
- function render(scene=world){
+ function render(scene=world,exterior=true){
   const {width:w,height:h}=renderer.domElement
   if(image.width!==w||image.height!==h){
    image.setSize(w,h)
@@ -213,7 +213,7 @@ const ciclo=(()=>{
   const facing=-sunScreen.z
   if(facing>.01)sunScreen.applyMatrix4(cam.projectionMatrix).multiplyScalar(.5).addScalar(.5)
   const border=Math.max(Math.abs(sunScreen.x-.5),Math.abs(sunScreen.y-.5))
-  sunScreen.z=facing>.01?u.golden.value*(1-smooth(border,.44,.57))*smooth(u.solar.value.y,0,.08):0
+  sunScreen.z=exterior&&facing>.01?Number(exterior)*u.golden.value*(1-smooth(border,.44,.57))*smooth(u.solar.value.y,0,.08):0
   screen(diffuse,temp,small,1,0)
   sunScreen.z=0
   screen(diffuse,wide,temp,0,1)

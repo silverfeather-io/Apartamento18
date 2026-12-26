@@ -1,12 +1,33 @@
 'use strict'
 // Cena separada. O apartamento mantém a câmera, o relógio e o pós-processamento originais.
 async function construirCidade(plan){
+ const luzSubsolo=new T.HemisphereLight(0xffefde,0xe5ccb3,1.45)
+ const focoSubsolo=new T.DirectionalLight(0xffebca,1.35)
+ focoSubsolo.position.set(3,8,5).normalize()
  const scene=new T.Scene(),sky=skyWall.clone(),ambient=new T.HemisphereLight(),key=new T.DirectionalLight()
  // No apartamento só há vista para norte. Na rua o ruído precisa fechar nos 360°.
  sky.material=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:skyWall.material.vertexShader,uniforms:skyWall.material.uniforms,
   fragmentShader:skyWall.material.fragmentShader
    .replace('vec2 p=q*vec2(3.5,9.)','vec2 p=d.xz*8./(max(d.y,0.)+.48)')
    .replace('.5+q.x*.245','.5+sin(q.x)*.48')
+   .replace('gl_FragColor=vec4(pow(max(sky',`
+    if(d.y<-.002){
+     vec2 pos=cameraPosition.xz+d.xz*(cameraPosition.y+1.)/-d.y;
+     vec2 edge=max(abs(pos-vec2(519.85,233.6))-vec2(519.85,233.6),0.);
+     float r=length(edge);
+     float patchwork=layers(pos*.009),trees=layers(pos*.21);
+     float bankDist=r-34.-89.*patchwork-10.*trees;
+     float ripple=n(pos*vec2(.16,.64)+drift);
+     vec3 bay=mix(vec3(.23,.54,.61),vec3(.61,.73,.73),ripple*.45+patchwork*.25);
+     bay+=vec3(1.,.54,.12)*pow(max(0.,dot(normalize(d.xz),solar.xz)),32.)*golden*(.17+ripple*ripple);
+     vec3 woods=mix(vec3(.126,.29,.25),vec3(.57,.67,.31),trees*.6+patchwork*.45);
+     woods=mix(woods,vec3(.82,.76,.5),smoothstep(-8.,0.,bankDist));
+     vec3 land=mix(woods,bay,smoothstep(0.,5.,bankDist));
+     land*=mix(vec3(.95,.87,.8),vec3(1.),day);
+     land=mix(land,land*vec3(.14,.21,.36),night);
+     sky=mix(sky,land,smoothstep(.036,.31,-d.y));
+    }
+    gl_FragColor=vec4(pow(max(sky`)
    .replace('q.x*.46+.5','q.x/3.14159265+.5')})
  scene.add(sky,ambient,key,key.target)
  scene.fog=new T.FogExp2(0xffe6bf,.0058)
@@ -202,7 +223,7 @@ async function construirCidade(plan){
    steamPos.setXYZ(j,.021*sin(j+.28*t.value+u*9),.145+u*.22,.014*cos(19*u+j))
   }
   steamPos.needsUpdate=true
-  const {x,y,z}=cam.position,aerial=y>80
+  const {x,y,z}=cam.position,aerial=y>9
   devices.visible=shopWash.bin.position.distanceTo(cam.position)<54
   t.value=$('reduce').checked?0:now*.001
   const moved=Math.hypot(x-lastX,z-lastZ)>2||high!==aerial
@@ -216,7 +237,7 @@ async function construirCidade(plan){
     if(!descriptor)continue
     scene.remove(p.m);p.m.geometry.dispose();parts.splice(i,1);descriptor.loaded=false
    }
-   for(const p of detail)if(!p.loaded&&Math.hypot(p.x-x,p.z-z)<87){
+   for(const p of detail)if(!aerial&&!p.loaded&&Math.hypot(p.x-x,p.z-z)<87){
     p.loaded=true;add(p.name,p.o).catch(e=>{p.loaded=false;console.error(e)})
    }
    for(const {m,matrices,list,lod}of instances){
@@ -227,15 +248,25 @@ async function construirCidade(plan){
    for(const m of labels)m.visible=Math.hypot(m.position.x-x,m.position.z-z)<47
    for(const m of sprites)m.visible=Math.hypot(m.position.x-x,m.position.z-z)<104
   }
-  for(const p of parts)p.m.visible=p.fixed||(aerial&&!p.lod)||Math.hypot(x-p.x,z-p.z)<(p.lod?68:355)
-  scene.fog.color.copy(world.fog.color);scene.fog.density=aerial?.00032:.0059
+  for(const p of parts)p.m.visible=p.fixed||(aerial&&!p.lod)||Math.hypot(x-p.x,z-p.z)<(p.lod?(aerial?0:68):355)
+  scene.fog.color.copy(world.fog.color);scene.fog.density=T.MathUtils.lerp(.0059,.00036,T.MathUtils.smoothstep(y,3,62))
   ambient.color.copy(hemisphere.color);ambient.groundColor.copy(hemisphere.groundColor)
   ambient.intensity=hemisphere.intensity*1.45+.27
   key.color.copy(sun.color);key.intensity=sun.intensity*1.24
-  if(moved||now-lastSun>400){
+  // No segundo lance a iluminação converge para a da galeria, antes de ocultar a rua.
+  const abrigo=T.MathUtils.smoothstep(-y,.62,4.32)
+  if(abrigo){
+   ambient.color.lerp(luzSubsolo.color,abrigo)
+   ambient.groundColor.lerp(luzSubsolo.groundColor,abrigo)
+   ambient.intensity=T.MathUtils.lerp(ambient.intensity,luzSubsolo.intensity,abrigo)
+   key.color.lerp(focoSubsolo.color,abrigo)
+   key.intensity=T.MathUtils.lerp(key.intensity,focoSubsolo.intensity,abrigo)
+   scene.fog.density*=1-abrigo
+  }
+  if(moved||now-lastSun>400||y<0){
    lastSun=now;key.target.position.set(x,0,z)
    key.position.copy(sun.position).sub(sun.target.position);key.position.y=Math.max(4,key.position.y)
-   key.position.normalize().multiplyScalar(124).add(key.target.position)
+   key.position.normalize().lerp(focoSubsolo.position,abrigo).normalize().multiplyScalar(124).add(key.target.position)
    renderer.shadowMap.needsUpdate=true
   }
   halo.opacity=.84*lamps.value
@@ -250,7 +281,7 @@ async function construirCidade(plan){
   }
   // Materiais domésticos compartilhados não devem receber o recorte solar da sala na rua.
   indoors.value=0
-  try{ciclo.render(scene)}finally{indoors.value=1}
+  try{ciclo.render(scene,1-abrigo)}finally{indoors.value=1}
  }
  // Prévia usa a própria malha exposta na arara, sem duplicar a geometria.
  const fitting=new T.Scene(),portrait=new T.PerspectiveCamera(38,1,.05,4)
@@ -288,5 +319,6 @@ async function construirCidade(plan){
   light.position.copy(shopWash.bin.position).add(new V(s*2.7,2.05,-1.85))
   scene.add(light)
  }
+ await cidade.transito.montar(scene,unpack,mat,{luzSubsolo,focoSubsolo})
  return {scene,draw,preview,shopWash}
 }

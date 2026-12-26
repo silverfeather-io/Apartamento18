@@ -1,0 +1,64 @@
+{
+  "navegador": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Safari/605.1.15",
+  "bancos": 70,
+  "livros": {
+    "casmurro": [
+      740,
+      942,
+      1228
+    ],
+    "alice": [
+      269,
+      345,
+      455
+    ],
+    "cubas": [
+      703,
+      892,
+      1172
+    ],
+    "pride": [
+      1155,
+      1494,
+      1994
+    ],
+    "cortico": [
+      870,
+      1126,
+      1490
+    ],
+    "frankenstein": [
+      650,
+      854,
+      1162
+    ],
+    "ateneu": [
+      652,
+      856,
+      1162
+    ],
+    "time": [
+      277,
+      363,
+      491
+    ],
+    "iracema": [
+      348,
+      442,
+      575
+    ],
+    "jekyll": [
+      223,
+      290,
+      390
+    ]
+  },
+  "paginas": 23610,
+  "excesso": 0,
+  "exemplos": [],
+  "larguras": [
+    457,
+    294
+  ],
+  "recarga": true
+}

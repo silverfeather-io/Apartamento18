@@ -117,7 +117,7 @@ def loop(inset,width,c,y,dash=False):
    def mix(a,b,t):return tuple(i+(j-i)*t/n for i,j in zip(a,b))
    t=k+(.5 if dash else 1)
    face(c,mix(p,u,k),mix(q,v,k),mix(q,v,t),mix(p,u,t))
-path(grass,159.95,103.3,319.9,206.6,.012)
+path(grass,159.95,103.3,319.9,206.6,.012,aberturas(359.9,10))
 loop(9,5,walk,.034);loop(15,2.55,cream,.035);loop(15,2.2,'248983',.04);loop(15,.085,white,.048,True)
 for x,z,w,d in [(39,103,78,5),(294,103,52,5),(150,182,6,50),(255,37,5,57)]:
  path(walk,x,z,w,d,.03)

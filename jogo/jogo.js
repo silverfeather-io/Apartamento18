@@ -70,16 +70,16 @@ function updateLook(dt){
 }
 function setMode(m){
  resetLook()
- if(m!=='play'){cancelHold();relogio.lower()}
+ if(m!=='play'){cidade.transito.som.pause();cancelHold();relogio.lower()}
  ciclo.running(m==='play')
- mode=m;magazine.schedule();keys.clear();drag=false
+ mode=m;cidade.reader.draw();magazine.schedule();keys.clear();drag=false
  $('menu').hidden=m!=='menu';$('hud').hidden=m!=='play';$('detail').hidden=m!=='inspect'
  canvas.style.cursor=m==='menu'||focusTask==='phone'?'default':m==='inspect'?'grab':'none'
 }
 function lock(){try{canvas.requestPointerLock()?.catch(()=>{})}catch{}}
 $('start').onclick=()=>{
  if(mode!=='menu'||!$('settings').hidden||!magazine.ready)return
- sound();cidade.resume();$('finish').hidden=false;if(focusTask!=='phone')lock();setMode('play');$('start').textContent=tr('Continuar　→')
+ sound();cidade.resume();$('finish').hidden=false;if(focusTask!=='phone'&&!cidade.reader.active)lock();setMode('play');$('start').textContent=tr('Continuar　→')
  $('tips').textContent=magazine.hint('WASD · andar　 Mouse · olhar　 E · interagir　 T · relógio　 Shift · correr　 Esc · menu')
  let shown=window.tutorialShown;try{shown ||= sessionStorage.getItem('ap18-intro')}catch{}
  if(!shown){
@@ -97,11 +97,11 @@ document.onpointerlockchange=()=>{
  const wasLocked=locked
  locked=document.pointerLockElement===canvas
  if(locked&&$("tips").textContent===tr("Clique para retomar o controle do mouse"))$("tips").hidden=true
- if(!locked&&cidade.mouseReleased())return
+ if(!locked&&(cidade.reader.active||cidade.mouseReleased()))return
  if(wasLocked&&!locked&&!cidade.modal&&mode==='play'&&focusTask!=='phone')pause()
 }
 onblur=()=>{keys.clear();drag=false;if(mode==='play')pause()}
-document.addEventListener('visibilitychange',()=>{if(audio)document.hidden?audio.suspend():audio.resume()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause();if(audio)document.hidden?audio.suspend():audio.resume()})
 function inspect(g){
  if(!g)return
  setMode('inspect')
@@ -139,7 +139,7 @@ onkeyup=e=>{if(mode==='menu')return;const code=magazine.logical(e.code);keys.del
 canvas.onmousedown=e=>{if(focusTask==='phone'){if(mode==='play')phone.click(e);return}if(mode==='play'&&!locked)lock();if(mode==='inspect')drag=true}
 onmouseup=()=>drag=false
 onmousemove=e=>{
- if(cidade.modal)return
+ if(cidade.modal||cidade.reader.active)return
  if(focusTask==='phone'&&mode==='play'){phone.hover(e);return}
  let dx=e.movementX,dy=e.movementY
  if(mode==='inspect'&&drag){pivot.rotateOnWorldAxis(new V(0,1,0),dx*.009);pivot.rotateOnWorldAxis(new V(1,0,0),dy*.009)}
@@ -163,8 +163,10 @@ function move(dt){
  let d=dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?(cidade.active?6.7:3.65):(cidade.active?2.45:1.86))/Math.hypot(f,s),n=Math.ceil(d/.038)
  let dx=(s*Math.cos(yaw)-f*Math.sin(yaw))*d/n,dz=(-f*Math.cos(yaw)-s*Math.sin(yaw))*d/n
  for(let i=0;i<n;i++){
+ if(cidade.active&&cidade.transito.andarNoTrem(dx,dz))continue
  if(free(p.x+dx,p.z))p.x+=dx
  if(free(p.x,p.z+dz))p.z+=dz
+ if(cidade.active)cidade.transito.apoio()
  }
 }
 ray.far=2.45
@@ -186,8 +188,8 @@ function frame(now){
  if(ending){kitchen.tick(0);laundry.tick(0);cidade.shopWash?.tick(0);return}
  ciclo.update()
  tickLife(mode==='play'?Math.min(realDt,.25):0,now)
- if(mode==='play')cidade.tick(dt)
- if(cidade.active&&mode!=='inspect'){cidade.frame(dt,now);return}
+ if(mode==='play')cidade.tick(dt,realDt)
+ if(cidade.active&&mode!=='inspect'){cidade.frame(Math.min(realDt,.25),now);return}
  if(mode==='inspect'){
  if(refreshBackdrop)captureRoom()
  const t=T.MathUtils.clamp((now-openedAt)/230,0,1)

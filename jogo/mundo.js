@@ -79,11 +79,18 @@ function wall(x,z,w,d,c=0xf1e6cf){
 wall(0,4.5,.12,9);wall(12,2.025,.12,4.05);wall(12,7.075,.12,3.85);b(12,2.48,4.6,.12,.64,1.1,iv);wall(6,9,12,.12,0x537e71)
 function divide(start,end,axis,gaps,vertical=false){
  let at=start
- function segment(l,r,y,h,c){let mid=(l+r)/2,len=r-l,args=vertical?[axis,mid,.12,len]:[mid,axis,len,.12]
- if(!h)wall(...args);else b(args[0],y,args[1],args[2]+.035,h,args[3]+.035,c)}
+ // A verga de alvenaria termina onde a madeira começa. Os montantes
+ // encostam por baixo da travessa, sem dividir a face visível com ela.
+ function segment(l,r,y,h,c,espessura=.12){
+  const mid=(l+r)/2,len=r-l
+  const args=vertical?[axis,mid,espessura,len]:[mid,axis,len,espessura]
+  if(!h)wall(...args);else b(args[0],y,args[1],args[2],h,args[3],c)
+ }
  for(let m of gaps){
- segment(at,m-.65);segment(m-.65,m+.65,2.56,.48,iv);segment(m-.66,m+.66,2.31,.065,oak)
- for(let s of [-.65,.65])segment(m+s-.026,m+s+.026,1.15,2.3,oak)
+ segment(at,m-.65)
+ segment(m-.65,m+.65,2.56,.48,iv)
+ segment(m-.695,m+.695,2.2875,.065,oak,.155)
+ for(let s of [-.65,.65])segment(m+s-.0435,m+s+.0435,1.1275,2.255,oak,.155)
  at=m+.65
  }
  segment(at,end)

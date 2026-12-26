@@ -1,6 +1,8 @@
 'use strict'
 const cidade=(()=>{
- const pt=idioma.lang==='pt-BR',say=(br,en)=>pt?br:en,plan=plantaV3,free=percurso(plan)
+ const say=(br,en)=>idioma.lang==='pt-BR'?br:en,plan=plantaV3,free=percurso(plan)
+ const transito=transporte(plan,open)
+ const reader=criarLeitor(plan,(x,z)=>transito.free(x,z)??free(x,z))
  const sheet=document.getElementById('visit'),card=sheet.firstElementChild
  const state={coffee:'',cup:false,sitting:null}
  let releasing=false,aperture=0,outdoor=false,view=null,dialog='',choices=[],latch=false,trip=null,ready=null
@@ -42,8 +44,11 @@ const cidade=(()=>{
   })
   lock()
  }
- function tick(dt){
+ function tick(dt,seconds=dt){
+  transito.tick(seconds)
   if(outdoor){
+   reader.check()
+   if(transito.area!=='rua')return
    const inside=Math.abs(cam.position.x-cx)<2.12&&cam.position.z>cz+4.65&&cam.position.z<cz+9.85
    const goal=inside&&(!trip||cam.position.z<cz+8)?1:0
    aperture=$('reduce').checked?goal:T.MathUtils.clamp(aperture+Math.sign(goal-aperture)*dt*1.16,0,1)
@@ -51,6 +56,7 @@ const cidade=(()=>{
   if(!trip)return
   trip.time+=dt
   if(!trip.loaded||trip.time<($('reduce').checked?.15:1.55))return
+  reader.stand()
   outdoor=trip.toCity;trip=null
   cam.near=outdoor?.13:.025;cam.far=outdoor?620:340;cam.updateProjectionMatrix()
   if(outdoor){cam.position.set(cx,1.61,cz+8.69);yaw=0}
@@ -60,8 +66,8 @@ const cidade=(()=>{
  }
  function map(){
   open('map',say('Mapa da cidade','City map'),say('A seta indica sua posição.','The arrow marks your position.')+
-   '   18  Residencial     /     1  Café Brisa     /     2  Lavanderia Nuvem     /     3  Ateliê de Linho',
-   [],mapaCidade(plan,outdoor?cam.position:{x:cx,z:cz+7},outdoor?yaw:0))
+   '   M1–M3  '+tr('Metrô')+'     /     T1  Torre Aurora     /     18  Residencial     /     1  Café Brisa     /     2  Lavanderia Nuvem     /     3  Ateliê de Linho',
+   [],mapaCidade(plan,outdoor?transito.mapa():{x:cx,z:cz+7},outdoor?yaw:0))
  }
  function message(s){noteHUD(s,4);close()}
  const washRay=new T.Raycaster()
@@ -80,6 +86,8 @@ const cidade=(()=>{
  function act(){
   const {x,z}=cam.position
   if(!outdoor)return x>18.41&&liftAmount>.95?[say('Escolher andar','Choose floor'),()=>{latch=false;enter()}]:null
+  const acao=transito.action(x,z)
+  if(acao||transito.area!=='rua'||transito.tower.altura>0)return acao
   if(state.sitting)return [say('Beber e levantar','Sip and stand'),()=>{
    const s=state.sitting;cam.position.copy(s.pos);yaw=s.yaw;pitch=s.pitch;state.sitting=null
    state.coffee='';state.cup=false;message(say('Uma pausa bem-vinda.','A welcome break.'))
@@ -88,7 +96,7 @@ const cidade=(()=>{
    cam.position.set(cx,1.61,cz+8.69);yaw=0;pitch=-.07;latch=false;enter()
   }]
   const shop=plan.shops.find(([,,a,b,w])=>Math.abs(a-x)<w/2-.19&&z>b&&z<b+7.51)
-  if(!shop)return null
+  if(!shop)return reader.action(x,z)
   const [n,name,a,b]=shop,u=x-a,v=z-b
   if(n===134){
    if(state.cup){
@@ -121,6 +129,8 @@ const cidade=(()=>{
  }
  function key(e){
   if(mode!=='play')return false
+  if(outdoor&&reader.key(e))return true
+  if(outdoor&&e.code==='KeyW'&&transito.levantar())return true
   if(outdoor&&focusTask==='wash')return activityKey(e)
   if(dialog){
    if(e.repeat||trip)return true
@@ -130,6 +140,7 @@ const cidade=(()=>{
   }
   if(!seated&&!focusTask&&e.code==='KeyM'){if(!e.repeat)map();return true}
   if(state.sitting&&['KeyT','KeyW','KeyE'].includes(e.code)){if(!e.repeat&&e.code!=='KeyT')act()[1]();return true}
+  if(outdoor&&transito.area!=='rua'&&e.code==='KeyI')return true
   if(outdoor&&e.code==='KeyI'&&!relogio.raised&&!state.sitting){
    if(!e.repeat&&washTarget()===view.shopWash.bin)inspect(view.shopWash.bin)
    return true
@@ -143,6 +154,7 @@ const cidade=(()=>{
  }
  function room(){
   const {x,z}=cam.position
+  const local=transito.room();if(local)return local
   for(const [,name,a,b,w]of plan.shops)if(Math.abs(a-x)<w/2&&z>b&&z<b+10)return name
   if(x>359.9&&x<679.8&&z>10&&z<216.6)return plan.city.parque.nome
   for(const [code,name]of plan.city.pracas){
@@ -153,11 +165,11 @@ const cidade=(()=>{
     (x<350?'Mirante':x<695?'Santa Aurora':'Vila das Acácias')
  }
  function frame(dt,now){
-  if(mode==='play'&&!dialog&&!focusTask){
+  if(mode==='play'&&!dialog&&!focusTask&&!reader.active){
    if(!state.sitting){updateLook(dt);move(dt)}
    const {x,z}=cam.position
    if(z<cz+7.25)latch=false
-   if(z>cz+8.15&&z<cz+9.62&&Math.abs(x-cx)<.65)enter()
+   if(transito.area==='rua'&&z>cz+8.15&&z<cz+9.62&&Math.abs(x-cx)<.65)enter()
    const title=room()
    if(lastRoom!==title){
     lastRoom=title;$('room').textContent=title;$('room').style.opacity=1;clearTimeout(timer)
@@ -169,12 +181,13 @@ const cidade=(()=>{
    $('hint').style.top=state.sitting||washing?'72%':'55%'
    $('hint').textContent=action?(washing?magazine.hint(action[0]):magazine.hint('E')+'  ·  '+action[0]):''
    const guide=[magazine.hint('M')+'  ·  '+say('Mapa','Map')]
-   if(state.coffee)guide.push(state.coffee+' · '+(state.cup?say('Mesa','Table'):say('Balcão','Counter')))
+   const info=transito.guia();if(info)guide.push(info)
+   if(state.coffee&&transito.area==='rua')guide.push(state.coffee+' · '+(state.cup?say('Mesa','Table'):say('Balcão','Counter')))
    if(washing&&!action&&!view.shopWash.status())guide.push(tr('Pegue roupas no cesto central'))
    $('activity').textContent=guide.join('     /     ')
   }
   cam.rotation.set(pitch,yaw,0,'YXZ')
-  view.draw(now,state,aperture)
+  if(!transito.draw())view.draw(now,state,aperture)
   if(mode==='play'&&!dialog&&!focusTask)relogio.draw(dt,now)
  }
  function pauseVisit(){
@@ -182,12 +195,12 @@ const cidade=(()=>{
   else sheet.hidden=true
  }
  function finish(){
-  trip=null;close(false);ending=true;setMode('end');$('ending').hidden=false
+  reader.stand();trip=null;close(false);ending=true;setMode('end');$('ending').hidden=false
   if(document.pointerLockElement)document.exitPointerLock()
   if(gain)gain.gain.setTargetAtTime(0,audio.currentTime,.4)
  }
  document.getElementById('finish').onclick=finish
- return {frame,enter,key,
+ return {frame,enter,key,transito,
   mouseReleased(){
    // A notificação de saída pode chegar depois da escolha pelo teclado.
    const expected=releasing;releasing=false
@@ -195,8 +208,9 @@ const cidade=(()=>{
    return expected
   },
   free(x,z){
+   const limite=transito.free(x,z);if(limite!==undefined)return limite
    return free(x,z)&&!(aperture<.92&&Math.abs(x-cx)<1&&Math.abs(z-cz-7.61)<.23)
-  },tick,pauseVisit,resume(){if(trip)sheet.hidden=false},
+  },tick,pauseVisit,translate(){lastRoom='';reader.draw()},reader,resume(){if(trip)sheet.hidden=false},
   cabin(inside){if(!inside)latch=false;else enter()},
   get shopWash(){return view?.shopWash},get active(){return outdoor},get modal(){return !!dialog}}
 })()

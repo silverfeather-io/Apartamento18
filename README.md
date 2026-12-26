@@ -4,21 +4,23 @@ Um jogo de exploração em primeira pessoa da Silver Feather Studios. Passe um d
 
 ![Menu Revista](jogo/abertura.jpg)
 
+[Bancos, Linha Palmeiras e Torre Aurora · guia e testes](docs/horizonte/README.md)
+
 ## Como jogar
 
 [Guia da cidade e capturas](docs/cidade/README.md) · [Cena editável do Blender](cidade/Santa%20Aurora.blend)
 
-Abra [Apartamento 18.html](Apartamento%2018.html) no Chrome ou Edge para PC com WebGL 2. O HTML funciona sozinho e sem internet. Só a cotação ao vivo precisa de conexão. O [pacote completo](Apartamento18.zip) inclui o HTML, os fontes editáveis e a biblioteca de modelos.
+Abra [Apartamento 18.html](Apartamento%2018.html) no Safari do Mac com WebGL 2. O HTML funciona sozinho e sem internet. Só a cotação ao vivo precisa de conexão. O [pacote completo](Apartamento18.zip) inclui o HTML, os fontes editáveis e a biblioteca de modelos.
 
 Depois da marca Silver Feather, use **Jogar** para entrar ou **Opções** para configurar o jogo. As setas laterais do teclado, os botões e os indicadores trocam a foto. **Pausar** congela a sequência. O menu também aceita Tab, Enter e Espaço.
 
-Em **Áudio**, ajuste o volume geral, a música e os efeitos. Em **Câmera**, configure a sensibilidade e o movimento reduzido da interface. Em **Teclas**, selecione uma ação e pressione a nova tecla. Esc cancela a troca ou volta das opções. Teclas repetidas são recusadas. **Restaurar teclas** recupera o padrão. As escolhas ficam neste navegador quando o armazenamento local está disponível.
+Em **Áudio**, ajuste o volume geral, a música e os efeitos. Em **Câmera**, configure a sensibilidade e a redução de movimento da interface e do trem. Em **Teclas**, selecione uma ação e pressione a nova tecla. Esc cancela a troca ou volta das opções. Teclas repetidas são recusadas. **Restaurar teclas** recupera o padrão. As escolhas ficam neste navegador quando o armazenamento local está disponível.
 
 ### Luz e horário
 
 A sessão começa às 07h. Um dia inteiro dura 15 minutos de jogo ativo. Durante a exploração, pressione **T** para levantar o pulso esquerdo e **T** novamente para baixá-lo. O relógio usa o formato de 24 horas. Para mudar o atalho, abra **Options → Keys → Check watch** ou **Opções → Teclas → Ver horas**.
 
-O tempo avança durante as atividades. O menu, a inspeção de objetos e a aba oculta pausam o ciclo. A troca de idioma reinicia a sessão às 07h.
+O tempo avança durante as atividades. O menu, a inspeção de objetos e a aba oculta pausam o ciclo. Na cidade, trocar o idioma preserva a atividade. Dentro do apartamento, a troca ainda recarrega a sessão às 07h.
 
 ### Controles padrão
 
@@ -34,6 +36,10 @@ Caminhe com WASD, corra com Shift e olhe com o mouse. Mire e pressione E. Ao exa
 | Banheiro | Mire o vaso e pressione E. Clique nos aplicativos e em Início para voltar. Na tela inicial, E ou W levanta. Se necessário, clique para retomar o mouse. |
 | Hall | Abra a porta 18 e chame o elevador com E. Na cabine escolha 1 para descer ao lobby e 2 para voltar ao apartamento. |
 | Lavanderia Nuvem | Mire no cesto central e use E. Escolha qualquer uma das oito máquinas e use E para carregar, iniciar e observar. E ou W levanta. Retire as roupas com E e devolva ao cesto. |
+| Bancos | E senta e E novamente abre o [leitor com dez clássicos e dois contos](docs/horizonte/biblioteca/README.md). Clique no título ou use 1 e 2. As setas viram as páginas e W levanta. |
+| Linha Palmeiras | M localiza as entradas. Desça a pé, atravesse a catraca ou o acesso livre e siga as placas até a escada rolante. Entre e saia do trem andando com as portas abertas. |
+| Viagem | Atravesse os três carros. Olhe para um banco e pressione E para sentar. Use W ou E para levantar. É possível continuar no trem durante o retorno. |
+| Torre Aurora | No ponto T1, entre pelo lado norte. Use E para chamar, caminhe para dentro e use E outra vez. O movimento dura 180 s por sentido. |
 | Cidade | Use M para ver o mapa e E para interagir. No menu de pausa, Encerrar leva à despedida. |
 
 ![Lavadora em funcionamento](jogo/lavagem.jpg)

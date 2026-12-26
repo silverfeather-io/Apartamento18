@@ -5,7 +5,71 @@ const idioma=(()=>{
  let lang='en'
  try{const saved=localStorage.getItem(storage);if(saved==='en'||saved==='pt-BR')lang=saved}catch{}
  try{if(sessionStorage.getItem(storage)==='en')lang='en';else if(sessionStorage.getItem(storage)==='pt-BR')lang='pt-BR'}catch{}
- const pairs=`Apartamento|Apartment
+ const pairs=`Escadas|Stairs
+Entre a pé com as portas abertas|Walk in when the doors open
+Clique no título ou use 1 e 2. Troque de página com ← e →.|Click a title or press 1 or 2. Turn pages with ← and →.
+Anterior|Previous
+Próxima|Next
+de|of
+Aguarde nas marcas junto às portas|Wait at the door markings
+Chamar cabine|Call elevator
+Mirante panorâmico|Observation deck
+Subir ao mirante|Go up to the observation deck
+Voltar ao térreo|Return to ground floor
+Subindo|Going up
+Descendo|Going down
+Abrindo|Opening
+Café do mirante|Observation café
+Restaurante|Restaurant
+Térreo|Ground floor
+Fechar|Close
+Metrô|Metro
+Linha Palmeiras|Palmeiras Line
+Guichê|Ticket desk
+Acesso livre|Free access
+Passe pela catraca ou pelo acesso livre. Siga as placas até a escada rolante para a plataforma.|Use a turnstile or the free access lane. Follow the signs to the down escalator.
+Catraca|Turnstile
+Escada rolante|Escalator
+Plataforma|Platform
+Rua|Street
+Mezanino|Mezzanine
+Via|Track
+Destino|Destination
+Próximo trem|Next train
+Embarque|Boarding
+Embarcar|Board
+Desembarque|Alighting
+Desembarcar|Get off
+Manobra|Turnback
+Troca de cabine|Changing ends
+Via em espera|Holding
+Fechando|Closing
+Acelerando|Accelerating
+Freando|Braking
+Em viagem|In transit
+Próxima parada|Next stop
+Fim da linha|End of the line
+Saída|Exit
+Transporte|Transit
+Biblioteca|Library
+Clássicos|Classics
+Contos de Aurora|Aurora stories
+Começar a ler|Start reading
+Continuar leitura|Continue reading
+Última página|Last page
+Índice de capítulos|Table of contents
+Ir à página|Go to page
+Aumentar fonte|Increase font size
+Diminuir fonte|Decrease font size
+Abrir leitor|Open e-reader
+Sentar|Sit
+Inglês|English
+Português|Portuguese
+Página|Page
+Fonte|Font size
+Progresso só nesta sessão|Progress saved for this session only
+Na cidade, o idioma muda sem reiniciar.|In the city, you can change the language without restarting.
+Apartamento|Apartment
 Apartamento 18|Apartment 18
 Uma manhã sem pressa.|A slow morning.
 Jogar|Play
@@ -369,19 +433,25 @@ Antes de sair|Before leaving`
  function change(value){
   if(!['pt-BR','en'].includes(value)||value===lang)return
   try{localStorage.setItem(storage,value)}catch{}
+  if(cidade.active){
+   try{sessionStorage.setItem(storage,value)}catch{}
+   lang=value;document.documentElement.lang=value;document.title=t('Apartamento 18')
+   for(const [node,raw] of originals)if(node.isConnected)node.nodeValue=raw.replace(raw.trim(),t(raw.trim()))
+   magazine.translate();cidade.translate();return
+  }
   try{sessionStorage.setItem(storage,value);sessionStorage.setItem('ap18-abrir-idioma','1')}catch{}
   location.reload()
  }
+ const originals=[]
  function init(){
   document.documentElement.lang=lang
   document.title=tr(document.title)
-  if(lang!=='en')return
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
   let node
   while(node=walker.nextNode()){
    if(node.parentElement.closest('script,style'))continue
    const raw=node.nodeValue,trim=raw.trim()
-   if(trim)node.nodeValue=raw.replace(trim,t(trim))
+   if(trim){originals.push([node,raw]);node.nodeValue=raw.replace(trim,t(trim))}
   }
   for(const el of document.querySelectorAll('[aria-label],[alt]')){
    for(const attr of ['aria-label','alt'])if(el.hasAttribute(attr))el.setAttribute(attr,t(el.getAttribute(attr)))

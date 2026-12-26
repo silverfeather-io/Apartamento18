@@ -57,6 +57,8 @@ function mapaCidade(plan,player,heading){
  for(const [code,s]of plan.city.pracas){
   const [i,j]=code.split(',');title(s,plan.city.quadras.origens_x[i]+46,plan.city.quadras.origens_z[j]+48,13)
  }
+ for(const {id,entrada:[x,z]} of horizonte.estacoes)title(id,x,z-4,16)
+ title('T1',horizonte.torre.x,horizonte.torre.z,18)
  g.translate(player.x,player.z);g.rotate(-heading)
  g.fillStyle='#dc462d';g.strokeStyle='#fff';g.lineWidth=3
  g.beginPath();g.moveTo(0,-17);g.lineTo(10,10);g.lineTo(0,6);g.lineTo(-10,10);g.closePath();g.stroke();g.fill()

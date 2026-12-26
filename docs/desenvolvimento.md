@@ -2,11 +2,11 @@
 
 ## Abrir os fontes
 
-Abra jogo/index.html com os arquivos vizinhos disponíveis. Para jogar a distribuição, abra Apartamento 18.html no Chrome ou Edge em um computador com WebGL 2. O HTML independente inclui os scripts e as imagens do menu. A consulta de Bitcoin exige internet.
+Abra jogo/index.html com os arquivos vizinhos disponíveis. Para jogar a distribuição, abra Apartamento 18.html no Safari do Mac com WebGL 2. O HTML independente inclui os scripts e as imagens do menu. A consulta de Bitcoin exige internet.
 
 ## Requisitos
 
-O jogo não exige instalação de pacotes para execução. A documentação de desenvolvimento usa Node 22 para gerar o HTML. Os scripts de verificação existentes usam Chrome em modo headless e foram configurados para o caminho padrão do Windows. Em outros sistemas, revise a localização do navegador nos scripts antes de executá-los.
+O jogo não exige instalação de pacotes para execução. A documentação de desenvolvimento usa Node 22 para gerar o HTML. No macOS, abra a distribuição e faça os testes de navegador exclusivamente no Safari. Na raiz do projeto use `open -a Safari "Apartamento 18.html"` para jogar. Para testar o metrô e os batentes, use `node jogo/teste-safari.cjs`. Veja o [guia das verificações atuais](horizonte/acabamentos/README.md).
 
 ## Gerar a distribuição
 
@@ -18,7 +18,11 @@ O script lê index.html, incorpora os scripts locais e converte imagens referenc
 
 O arquivo Apartamento18.zip é o pacote completo disponibilizado no repositório. O build acima gera o HTML. A rotina de criação do ZIP não está definida nesse script. Ao publicar uma nova versão, confira o conteúdo do pacote e a correspondência com os fontes e o HTML.
 
-## Imagens do menu
+## Histórico dos scripts de captura e testes
+
+Os comandos com `teste.cjs` e `teste-revisao.cjs` abaixo utilizam Chrome via CDP. São referências de execuções anteriores, fora da rotina atual no Mac.
+
+### Imagens do menu
 
 As fotos do menu são sala.jpg, cozinha.jpg, quarto.jpg e escritorio.jpg. O modo de captura existente é executado na pasta jogo com:
 
@@ -26,7 +30,7 @@ As fotos do menu são sala.jpg, cozinha.jpg, quarto.jpg e escritorio.jpg. O modo
 
 Esse modo sobrescreve essas quatro fotos. Reconstrua o HTML após atualizar as imagens.
 
-## Verificações existentes
+### Verificações anteriores
 
 Os relatórios em jogo/REVISAO.md descrevem resultados históricos. Os comandos disponíveis incluem:
 

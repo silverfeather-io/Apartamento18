@@ -2,6 +2,8 @@
 
 [Build independente](../../Apartamento%2018.html) · [Cena no Blender](../../cidade/Santa%20Aurora.blend) · [Índice técnico](../README.md)
 
+[Expansão local · biblioteca, metrô e mirante](../horizonte/README.md)
+
 ![Da portaria para a Avenida das Palmeiras](lobby.jpg)
 
 ## Primeira caminhada
@@ -99,21 +101,9 @@ Para editar somente a experiência em JavaScript, basta executar `node build.cjs
 
 ## Verificações
 
-Na pasta `jogo/`, com Node e Chrome instalados, execute os comandos abaixo. O diretório temporário de capturas preserva os JPGs usados na abertura. Os dois testes urbanos atualizam a galeria desta pasta.
+O [roteiro da revisão atual](../horizonte/acabamentos/README.md) usa Safari. Na raiz, execute `node cidade/validar.cjs` para as verificações geométricas e `node jogo/teste-safari.cjs` para a conferência visual das portas e do metrô.
 
-```sh
-node teste.cjs --percurso
-node teste.cjs --cidade
-export AP18_SHOTS="$(mktemp -d)"
-node teste.cjs
-node teste.cjs --estabilidade
-node teste.cjs --menu
-node teste.cjs --ciclo
-node teste.cjs --atividades
-node teste.cjs --celular
-node teste.cjs --celular --chat
-node teste-revisao.cjs
-```
+### Histórico dos ensaios urbanos anteriores
 
 | Verificação local | Resultado |
 | --- | --- |

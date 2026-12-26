@@ -69,6 +69,7 @@ for i in range(9):
   box('98a65av',x,.081,233.6,13,.19,3.6);tree(x,233.6,4,1.23)
   for s in [-1,1]:put('Helicônia',x+s*3,233.6,s=1.26)
 mesh('Faixas',0,.001);put('Faixas',0,0,group='Infraestrutura')
+furos=aberturas()
 X=city['quadras']['origens_x'];Z=city['quadras']['origens_z']
 begin()
 for i,x in enumerate(X):
@@ -78,9 +79,9 @@ for i,x in enumerate(X):
   rects=[(x,z,93.3,93.3)] if i<6 or plaza else [(x+a,z+b,40.65,42.65)for a in [0,52.65]for b in [0,50.65]]
   for a,b,w,d in rects:
    # Calçada recortada ao redor do gramado, sem placas empilhadas.
-   for t in [2,d-2]:path('dfc5a8s',a+w/2,b+t,w,4,0)
-   for t in [2,w-2]:path('dfc5a8s',a+t,b+d/2,4,d-8,0)
-   path(grass,a+w/2,b+d/2,w-8,d-8,0)
+   for t in [2,d-2]:path('dfc5a8s',a+w/2,b+t,w,4,0,furos)
+   for t in [2,w-2]:path('dfc5a8s',a+t,b+d/2,4,d-8,0,furos)
+   path(grass,a+w/2,b+d/2,w-8,d-8,0,furos)
    for q in [a+w*.28,a+w*.72]:
     lamp(q,b+.85,0,True);lamp(q,b+d-.85,pi,True)
   cx=x+46.65;cz=z+46.65
